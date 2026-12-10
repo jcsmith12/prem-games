@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Floodlight Points are Bad</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0F14}
+a{color:#C6F432}a:hover{color:#E2FF7A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 1260px; box-sizing: border-box; position: relative; background: #0B0F14; color: #E8EEF4; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+
+<div style="padding: 20px 20px 0; display: flex; align-items: center; justify-content: space-between">
+<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: 0.04em; text-transform: uppercase">Prem<span style="color: #C6F432">Games</span></div>
+<div style="width: 36px; height: 36px; border-radius: 50%; background: #1C2631; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">JA</div>
+</div>
+
+<nav style="margin: 16px 20px 0; display: flex; background: #141B23; border-radius: 12px; padding: 4px; gap: 4px">
+<a href="Main.dc.html" style="flex: 1; text-align: center; padding: 11px 0; border-radius: 9px; color: #8A9BAE; font-weight: 600; font-size: 14px; text-decoration: none">Survivor</a>
+<a href="PointsA.dc.html" style="flex: 1; text-align: center; padding: 11px 0; border-radius: 9px; background: #C6F432; color: #0B0F14; font-weight: 700; font-size: 14px; text-decoration: none">Points are Bad</a>
+<a href="FixturesA.dc.html" style="flex: 1; text-align: center; padding: 11px 0; border-radius: 9px; color: #8A9BAE; font-weight: 600; font-size: 14px; text-decoration: none">Fixtures</a>
+</nav>
+
+<section style="margin: 20px 20px 0; border-radius: 20px; background: #141B23; border: 1px solid #233040; overflow: hidden">
+<div style="padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #233040">
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8A9BAE">Week 15 · Your pick</div>
+<div style="font-size: 12px; color: #C6F432; font-weight: 600">2 of 6 in</div>
+</div>
+<div style="padding: 22px 18px 24px; display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); align-items: start; gap: 8px">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px; text-transform: uppercase">Palace</div>
+<button onClick="{{ homeUp }}" aria-label="Palace plus one" style="width: 64px; height: 44px; border-radius: 12px; border: 1px solid #233040; background: #1C2631; color: #E8EEF4; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 96px; line-height: 0.85; color: #C6F432">{{ home }}</div>
+<button onClick="{{ homeDown }}" aria-label="Palace minus one" style="width: 64px; height: 44px; border-radius: 12px; border: 1px solid #233040; background: #1C2631; color: #E8EEF4; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+</div>
+<div style="padding-top: 128px; text-align: center; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 40px; color: #5E6E80">–</div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px; text-transform: uppercase">Man United</div>
+<button onClick="{{ awayUp }}" aria-label="Man United plus one" style="width: 64px; height: 44px; border-radius: 12px; border: 1px solid #233040; background: #1C2631; color: #E8EEF4; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 96px; line-height: 0.85; color: #C6F432">{{ away }}</div>
+<button onClick="{{ awayDown }}" aria-label="Man United minus one" style="width: 64px; height: 44px; border-radius: 12px; border: 1px solid #233040; background: #1C2631; color: #E8EEF4; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+</div>
+</div>
+<div style="padding: 0 18px 18px">
+<div style="text-align: center; font-size: 14px; color: #8A9BAE">{{ verdict }}</div>
+<div style="text-align: center; font-size: 13px; color: #E8EEF4; font-weight: 600; margin: 6px 0 14px">Kicks off Sun 13 Dec · 11:00am PT</div>
+<button onClick="{{ submit }}" style="{{ submitStyle }}">{{ submitLabel }}</button>
+</div>
+</section>
+
+<div style="margin: 14px 20px 0; display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{ squad }}" as="s" hint-placeholder-count="6">
+<div style="{{ s.style }}"><span style="{{ s.dot }}"></span>{{ s.name }}</div>
+</sc-for>
+</div>
+<div style="margin: 8px 20px 0; font-size: 12px; color: #8A9BAE">Predictions stay hidden until kickoff.</div>
+
+<section style="margin: 24px 20px 0; padding: 16px 18px; border-radius: 16px; background: #141B23; border: 1px solid #233040; display: flex; justify-content: space-between; align-items: center">
+<div>
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8A9BAE">Last week · Kai's pick</div>
+<div style="font-weight: 700; font-size: 16px; margin-top: 6px">Tottenham 1–1 Arsenal</div>
+<div style="font-size: 13px; color: #8A9BAE; margin-top: 2px">You said 1–1 · bang on</div>
+</div>
+<div style="text-align: right">
+<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; color: #C6F432">0</div>
+<div style="font-size: 12px; color: #8A9BAE">points</div>
+</div>
+</section>
+
+<div style="margin: 28px 20px 10px; display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 26px; text-transform: uppercase; letter-spacing: 0.02em">Table</h2>
+<div style="font-size: 12px; color: #8A9BAE">Lowest wins</div>
+</div>
+<div style="margin: 0 20px; border-radius: 16px; background: #141B23; border: 1px solid #233040; padding: 6px 16px">
+<sc-for list="{{ table }}" as="p" hint-placeholder-count="7">
+<div style="{{ p.row }}">
+<div style="font-size: 13px; color: #8A9BAE; font-weight: 600">{{ p.rank }}</div>
+<div style="{{ p.nameStyle }}">{{ p.name }}</div>
+<div style="font-size: 12px; color: #8A9BAE; text-align: right">{{ p.gap }}</div>
+<div style="text-align: right; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 20px">{{ p.pts }}</div>
+</div>
+</sc-for>
+</div>
+<div style="margin: 10px 20px 0; font-size: 12px; color: #8A9BAE; line-height: 1.5">Points = how far off each team's goals you were, added up. Exact score scores 0.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1260}}'>
+const SQUAD=[['Payton',1],['Rio',1],['Jace',0],['Andrew',0],['Kai',0]];
+const TABLE=[['The 1–1 bot',26,true],['Jace',27],['James',29],['Payton',36],['Andrew',37],['Rio',40],['Kai',49]];
+class Component extends DCLogic {
+  state = { h: 1, a: 2, done: false };
+  renderVals() {
+    const { h, a, done } = this.state;
+    const set = (k, d) => () => this.setState({ [k]: Math.max(0, Math.min(9, this.state[k] + d)), done: false });
+    const verdict = h > a ? 'Palace win by ' + (h - a) : a > h ? 'United win by ' + (a - h) : 'A draw';
+    let r = 0;
+    return {
+      home: h, away: a, verdict,
+      homeUp: set('h', 1), homeDown: set('h', -1), awayUp: set('a', 1), awayDown: set('a', -1),
+      submit: () => this.setState({ done: true }),
+      submitLabel: done ? 'Prediction saved ✓  · tap to resubmit' : 'Submit ' + h + '–' + a,
+      submitStyle: 'width:100%;min-height:52px;border-radius:14px;border:0;font-weight:700;font-size:16px;' + (done ? 'background:#1C2631;color:#C6F432;' : 'background:#C6F432;color:#0B0F14;'),
+      squad: [...SQUAD, ['You', done ? 1 : 0]].map(([n, ok]) => ({ name: n, style: 'display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid #233040;background:' + (ok ? '#141B23' : 'transparent') + ';color:' + (ok ? '#E8EEF4' : '#8A9BAE'), dot: 'width:8px;height:8px;border-radius:50%;background:' + (ok ? '#C6F432' : '#5E6E80') })),
+      table: TABLE.map(([n, p, bot]) => {
+        if (!bot) r++;
+        return { rank: bot ? '·' : r, name: n, pts: p, gap: bot ? 'ghost' : r === 1 ? 'leader' : '+' + (p - 27),
+          row: 'display:grid;grid-template-columns:22px minmax(0,1fr) 60px 36px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #1C2631;' + (bot ? 'opacity:0.75;' : ''),
+          nameStyle: 'font-size:14px;' + (n === 'James' ? 'font-weight:700;color:#C6F432' : bot ? 'font-style:italic;color:#8A9BAE' : 'font-weight:500;color:#E8EEF4') };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

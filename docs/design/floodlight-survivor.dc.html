@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Floodlight Survivor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0F14}
+a{color:#C6F432}a:hover{color:#E2FF7A}
+button{font-family:inherit;cursor:pointer}
+button:disabled{cursor:default}
+</style>
+</helmet>
+<div style="width: 390px; height: 1820px; box-sizing: border-box; position: relative; background: #0B0F14; color: #E8EEF4; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+
+<div style="padding: 20px 20px 0; display: flex; align-items: center; justify-content: space-between">
+<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: 0.04em; text-transform: uppercase">Prem<span style="color: #C6F432">Games</span></div>
+<div style="width: 36px; height: 36px; border-radius: 50%; background: #1C2631; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">JA</div>
+</div>
+
+<nav style="margin: 16px 20px 0; display: flex; background: #141B23; border-radius: 12px; padding: 4px; gap: 4px">
+<a href="Main.dc.html" style="flex: 1; text-align: center; padding: 11px 0; border-radius: 9px; background: #C6F432; color: #0B0F14; font-weight: 700; font-size: 14px; text-decoration: none">Survivor</a>
+<a href="PointsA.dc.html" style="flex: 1; text-align: center; padding: 11px 0; border-radius: 9px; color: #8A9BAE; font-weight: 600; font-size: 14px; text-decoration: none">Points are Bad</a>
+<a href="FixturesA.dc.html" style="flex: 1; text-align: center; padding: 11px 0; border-radius: 9px; color: #8A9BAE; font-weight: 600; font-size: 14px; text-decoration: none">Fixtures</a>
+</nav>
+
+<section style="margin: 20px 20px 0; padding: 20px; border-radius: 18px; background: #141B23; border: 1px solid #233040">
+<div style="display: flex; justify-content: space-between; align-items: flex-start">
+<div>
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8A9BAE">Teams left</div>
+<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 84px; line-height: 0.9; margin-top: 6px">12<span style="font-size: 28px; color: #8A9BAE"> / 20</span></div>
+</div>
+<div style="text-align: right">
+<div style="display: inline-block; padding: 6px 10px; border-radius: 999px; background: #C6F432; color: #0B0F14; font-weight: 700; font-size: 12px">1st of 7</div>
+<div style="font-size: 12px; color: #8A9BAE; margin-top: 10px">Matchweek 15</div>
+<div style="font-size: 12px; color: #8A9BAE; margin-top: 2px">Locks Sat 7:00am PT</div>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; margin-top: 18px">
+<sc-for list="{{ ticks }}" as="t" hint-placeholder-count="20"><div style="{{ t.style }}"></div></sc-for>
+</div>
+<div style="font-size: 12px; color: #8A9BAE; margin-top: 8px">8 ticked off · 2 ahead of Andrew &amp; Jace</div>
+</section>
+
+<div style="margin: 26px 20px 10px; display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 26px; text-transform: uppercase; letter-spacing: 0.02em">Pick a winner</h2>
+<a href="FixturesA.dc.html" style="font-size: 12px; font-weight: 600">Full schedule</a>
+</div>
+
+<sc-for list="{{ days }}" as="d" hint-placeholder-count="3">
+<div style="margin: 14px 20px 8px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #8A9BAE">{{ d.label }}</div>
+<div style="margin: 0 20px; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ d.games }}" as="f" hint-placeholder-count="4">
+<div>
+<div style="font-size: 12px; color: #8A9BAE; margin: 0 0 4px 2px">{{ f.time }} PT</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr); align-items: center; gap: 6px">
+<button onClick="{{ f.home.pick }}" disabled="{{ f.home.used }}" style="{{ f.home.style }}"><span style="{{ f.home.dot }}"></span><span style="{{ f.home.label }}">{{ f.home.name }}</span></button>
+<div style="text-align: center; font-size: 11px; font-weight: 700; color: #5E6E80">v</div>
+<button onClick="{{ f.away.pick }}" disabled="{{ f.away.used }}" style="{{ f.away.style }}"><span style="{{ f.away.dot }}"></span><span style="{{ f.away.label }}">{{ f.away.name }}</span></button>
+</div>
+</div>
+</sc-for>
+</div>
+</sc-for>
+
+<div style="margin: 28px 20px 10px">
+<h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 26px; text-transform: uppercase; letter-spacing: 0.02em">Table</h2>
+</div>
+<div style="margin: 0 20px; border-radius: 16px; background: #141B23; border: 1px solid #233040; padding: 6px 16px">
+<sc-for list="{{ table }}" as="p" hint-placeholder-count="7">
+<div style="display: grid; grid-template-columns: 22px 70px minmax(0, 1fr) 28px; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #1C2631">
+<div style="font-size: 13px; color: #8A9BAE; font-weight: 600">{{ p.rank }}</div>
+<div style="{{ p.nameStyle }}">{{ p.name }}</div>
+<div style="height: 6px; border-radius: 3px; background: #233040; overflow: hidden"><div style="{{ p.bar }}"></div></div>
+<div style="text-align: right; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 20px">{{ p.left }}</div>
+</div>
+</sc-for>
+</div>
+
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px 24px; background: #0B0F14; border-top: 1px solid #233040; display: flex; align-items: center; gap: 12px">
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 12px; color: #8A9BAE">{{ pickKicker }}</div>
+<div style="font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ pickLine }}</div>
+</div>
+<button onClick="{{ lock }}" disabled="{{ noPick }}" style="{{ lockStyle }}">{{ lockLabel }}</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1820}}'>
+const TEAMS={ARS:['Arsenal','#EF0107'],AVL:['Aston Villa','#95BFE5'],BOU:['Bournemouth','#DA291C'],BRE:['Brentford','#E30613'],BHA:['Brighton','#0057B8'],CHE:['Chelsea','#034694'],COV:['Coventry','#59CBE8'],CRY:['Crystal Palace','#1B458F'],EVE:['Everton','#003399'],FUL:['Fulham','#F5F5F5'],HUL:['Hull City','#F5A12D'],IPS:['Ipswich','#3A64A3'],LEE:['Leeds United','#FFCD00'],LIV:['Liverpool','#C8102E'],MCI:['Man City','#6CABDD'],MUN:['Man United','#DA291C'],NEW:['Newcastle','#BBBBBB'],NFO:['Nott’m Forest','#DD0000'],SUN:['Sunderland','#EB172B'],TOT:['Tottenham','#E8EEF4']};
+const USED=['ARS','AVL','BOU','BHA','HUL','LIV','MCI','TOT'];
+// Matchweek 15, 2026/27, kickoffs in Pacific time
+const FX=[['Saturday 12 Dec','7:00am','FUL','BRE'],['Saturday 12 Dec','7:00am','IPS','NEW'],['Saturday 12 Dec','7:00am','LIV','LEE'],['Saturday 12 Dec','9:30am','MCI','CHE'],['Sunday 13 Dec','6:00am','ARS','BOU'],['Sunday 13 Dec','6:00am','BHA','EVE'],['Sunday 13 Dec','6:00am','SUN','NFO'],['Sunday 13 Dec','8:30am','COV','AVL'],['Sunday 13 Dec','11:00am','CRY','MUN'],['Monday 14 Dec','12:00pm','HUL','TOT']];
+const TABLE=[['James',12],['Andrew',14],['Jace',14],['Rio',15],['Payton',16],['Kai',17],['Dustin',19]];
+class Component extends DCLogic {
+  state = { sel: 'BRE', locked: true };
+  renderVals() {
+    const { sel, locked } = this.state;
+    const mk = (c, opp) => {
+      const used = USED.includes(c), on = sel === c;
+      return {
+        used, name: TEAMS[c][0],
+        pick: () => this.setState({ sel: c, locked: false }),
+        style: 'display:flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;border-radius:12px;font-size:14px;font-weight:600;text-align:left;' + (on ? 'background:#C6F432;color:#0B0F14;border:1px solid #C6F432;' : used ? 'background:transparent;color:#5E6E80;border:1px dashed #233040;' : 'background:#141B23;color:#E8EEF4;border:1px solid #233040;'),
+        dot: 'flex:none;width:10px;height:10px;border-radius:50%;background:' + (used ? '#2A3644' : TEAMS[c][1]) + ';' + (on ? 'box-shadow:0 0 0 2px #0B0F14;' : ''),
+        label: 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' + (used ? 'text-decoration:line-through;' : '')
+      };
+    };
+    const fx = sel ? FX.find(f => f[2] === sel || f[3] === sel) : null;
+    const opp = fx ? (fx[2] === sel ? fx[3] : fx[2]) : null;
+    const days = [];
+    FX.forEach(([day, time, h, a]) => { let d = days.find(x => x.label === day); if (!d) { d = { label: day, games: [] }; days.push(d); } d.games.push({ time, home: mk(h, a), away: mk(a, h) }); });
+    return {
+      ticks: Array.from({ length: 20 }, (_, i) => ({ style: 'height:22px;border-radius:3px;background:' + (i < 8 ? '#C6F432' : '#233040') })),
+      days,
+      table: TABLE.map(([n, l], i) => ({ rank: i === 2 ? '=' : i + 1, name: n, left: l, nameStyle: 'font-size:14px;font-weight:' + (n === 'James' ? '700;color:#C6F432' : '500;color:#E8EEF4'), bar: 'height:100%;width:' + ((20 - l) / 20 * 100) + '%;background:' + (n === 'James' ? '#C6F432' : '#5E6E80') })),
+      pickKicker: locked ? 'Locked in for MW15' : sel ? 'Your pick' : 'No pick yet',
+      pickLine: sel ? TEAMS[sel][0] + ' to beat ' + TEAMS[opp][0] + (locked ? '' : ' · ' + fx[1]) : 'Tap a team above',
+      noPick: !sel || locked,
+      lock: () => this.setState({ locked: true }),
+      lockLabel: locked ? 'Locked ✓' : 'Lock in',
+      lockStyle: 'flex:none;min-height:48px;padding:0 22px;border-radius:12px;border:0;font-weight:700;font-size:15px;' + (locked ? 'background:#1C2631;color:#C6F432;' : sel ? 'background:#C6F432;color:#0B0F14;' : 'background:#1C2631;color:#5E6E80;')
+    };
+  }
+}
+</script>
+</body>
+</html>

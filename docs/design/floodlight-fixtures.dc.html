@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Floodlight Fixtures</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0B0F14}
+a{color:#C6F432}a:hover{color:#E2FF7A}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 1280px; box-sizing: border-box; background: #0B0F14; color: #E8EEF4; font-family: Inter, system-ui, sans-serif; overflow: hidden">
+
+<div style="padding: 20px 20px 0; display: flex; align-items: center; justify-content: space-between">
+<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: 0.04em; text-transform: uppercase">Prem<span style="color: #C6F432">Games</span></div>
+<div style="width: 36px; height: 36px; border-radius: 50%; background: #1C2631; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px">JA</div>
+</div>
+
+<nav style="margin: 16px 20px 0; display: flex; background: #141B23; border-radius: 12px; padding: 4px; gap: 4px">
+<a href="Main.dc.html" style="flex: 1; text-align: center; padding: 11px 0; border-radius: 9px; color: #8A9BAE; font-weight: 600; font-size: 14px; text-decoration: none">Survivor</a>
+<a href="PointsA.dc.html" style="flex: 1; text-align: center; padding: 11px 0; border-radius: 9px; color: #8A9BAE; font-weight: 600; font-size: 14px; text-decoration: none">Points are Bad</a>
+<a href="FixturesA.dc.html" style="flex: 1; text-align: center; padding: 11px 0; border-radius: 9px; background: #C6F432; color: #0B0F14; font-weight: 700; font-size: 14px; text-decoration: none">Fixtures</a>
+</nav>
+
+<section style="margin: 22px 20px 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px">
+<div>
+<div style="font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #8A9BAE">Sat 12 – Mon 14 Dec</div>
+<h1 style="margin: 4px 0 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 44px; line-height: 1; text-transform: uppercase">Matchweek 15</h1>
+</div>
+<div role="group" aria-label="Time zone" style="flex: none; display: flex; background: #141B23; border: 1px solid #233040; border-radius: 10px; padding: 3px">
+<button onClick="{{ setPT }}" style="{{ ptStyle }}">PT</button>
+<button onClick="{{ setUK }}" style="{{ ukStyle }}">UK</button>
+</div>
+</section>
+
+<div style="margin: 14px 20px 0; display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: #8A9BAE">
+<div style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; background: #C6F432"></span>Your Survivor pick</div>
+<div style="display: flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 3px; border: 2px solid #5AB8FF; box-sizing: border-box"></span>Points are Bad game</div>
+</div>
+
+<sc-for list="{{ days }}" as="d" hint-placeholder-count="3">
+<div style="margin: 22px 20px 8px; display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px; text-transform: uppercase; letter-spacing: 0.02em">{{ d.label }}</h2>
+<div style="font-size: 12px; color: #8A9BAE">{{ d.count }}</div>
+</div>
+<div style="margin: 0 20px; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ d.games }}" as="g" hint-placeholder-count="4">
+<div style="{{ g.card }}">
+<div style="width: 64px; flex: none">
+<div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 22px; line-height: 1">{{ g.time }}</div>
+<div style="font-size: 11px; color: #8A9BAE; margin-top: 3px">{{ g.zone }}</div>
+</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 8px"><span style="{{ g.homeDot }}"></span><span style="{{ g.homeName }}">{{ g.home }}</span></div>
+<div style="display: flex; align-items: center; gap: 8px"><span style="{{ g.awayDot }}"></span><span style="{{ g.awayName }}">{{ g.away }}</span></div>
+</div>
+<sc-if value="{{ g.hasTag }}" hint-placeholder-val="{{ false }}"><div style="{{ g.tagStyle }}">{{ g.tag }}</div></sc-if>
+</div>
+</sc-for>
+</div>
+</sc-for>
+
+<div style="margin: 24px 20px 0; font-size: 12px; line-height: 1.5; color: #8A9BAE">Times as listed on 10 Dec. TV picks can move kickoffs, so the app re-checks the schedule before each matchweek locks.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1280}}'>
+const C={ARS:['Arsenal','#EF0107'],AVL:['Aston Villa','#95BFE5'],BOU:['Bournemouth','#DA291C'],BRE:['Brentford','#E30613'],BHA:['Brighton','#0057B8'],CHE:['Chelsea','#034694'],COV:['Coventry','#59CBE8'],CRY:['Crystal Palace','#1B458F'],EVE:['Everton','#003399'],FUL:['Fulham','#F5F5F5'],HUL:['Hull City','#F5A12D'],IPS:['Ipswich','#3A64A3'],LEE:['Leeds United','#FFCD00'],LIV:['Liverpool','#C8102E'],MCI:['Man City','#6CABDD'],MUN:['Man United','#DA291C'],NEW:['Newcastle','#BBBBBB'],NFO:['Nott’m Forest','#DD0000'],SUN:['Sunderland','#EB172B'],TOT:['Tottenham','#E8EEF4']};
+// Matchweek 15, 2026/27. [UK day, UK time, PT day, PT time, home, away]
+const FX=[
+ ['Sat 12 Dec','3:00pm','Sat 12 Dec','7:00am','FUL','BRE'],
+ ['Sat 12 Dec','3:00pm','Sat 12 Dec','7:00am','IPS','NEW'],
+ ['Sat 12 Dec','3:00pm','Sat 12 Dec','7:00am','LIV','LEE'],
+ ['Sat 12 Dec','5:30pm','Sat 12 Dec','9:30am','MCI','CHE'],
+ ['Sun 13 Dec','2:00pm','Sun 13 Dec','6:00am','ARS','BOU'],
+ ['Sun 13 Dec','2:00pm','Sun 13 Dec','6:00am','BHA','EVE'],
+ ['Sun 13 Dec','2:00pm','Sun 13 Dec','6:00am','SUN','NFO'],
+ ['Sun 13 Dec','4:30pm','Sun 13 Dec','8:30am','COV','AVL'],
+ ['Sun 13 Dec','7:00pm','Sun 13 Dec','11:00am','CRY','MUN'],
+ ['Mon 14 Dec','8:00pm','Mon 14 Dec','12:00pm','HUL','TOT']];
+const MY_PICK='BRE', PAB=['CRY','MUN'];
+const DAYNAME={Sat:'Saturday',Sun:'Sunday',Mon:'Monday'};
+class Component extends DCLogic {
+  state = { tz: 'PT' };
+  renderVals() {
+    const pt = this.state.tz === 'PT';
+    const tab = on => 'min-width:44px;min-height:36px;border:0;border-radius:7px;font-weight:700;font-size:13px;' + (on ? 'background:#C6F432;color:#0B0F14;' : 'background:transparent;color:#8A9BAE;');
+    const team = (c) => ({ dot: 'flex:none;width:10px;height:10px;border-radius:50%;background:' + C[c][1], name: 'font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' + (c === MY_PICK ? 'font-weight:700;color:#C6F432;' : 'font-weight:500;color:#E8EEF4;') });
+    const days = [];
+    FX.forEach(f => {
+      const day = pt ? f[2] : f[0], time = pt ? f[3] : f[1], h = f[4], a = f[5];
+      let d = days.find(x => x.key === day);
+      if (!d) { d = { key: day, label: DAYNAME[day.slice(0, 3)] + ' ' + day.slice(4), games: [] }; days.push(d); }
+      const isPick = h === MY_PICK || a === MY_PICK, isPab = PAB.includes(h) && PAB.includes(a);
+      const th = team(h), ta = team(a);
+      d.games.push({ time, zone: pt ? 'Pacific' : 'UK', home: C[h][0], away: C[a][0],
+        homeDot: th.dot, homeName: th.name, awayDot: ta.dot, awayName: ta.name,
+        hasTag: isPick || isPab, tag: isPick ? 'Survivor' : 'Points',
+        tagStyle: 'flex:none;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700;' + (isPick ? 'background:#C6F432;color:#0B0F14;' : 'border:1px solid #5AB8FF;color:#5AB8FF;'),
+        card: 'display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#141B23;' + (isPick ? 'border:1px solid #C6F432;' : isPab ? 'border:1px solid #5AB8FF;' : 'border:1px solid #233040;') });
+    });
+    days.forEach(d => { d.count = d.games.length + (d.games.length === 1 ? ' match' : ' matches'); });
+    return { days, setPT: () => this.setState({ tz: 'PT' }), setUK: () => this.setState({ tz: 'UK' }), ptStyle: tab(pt), ukStyle: tab(!pt) };
+  }
+}
+</script>
+</body>
+</html>

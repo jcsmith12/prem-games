@@ -1,0 +1,15 @@
+import { expect, test } from "@playwright/test";
+
+test("home redirects to Survivor and tabs navigate", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/survivor$/);
+  await page.getByRole("link", { name: "Fixtures" }).click();
+  await expect(page.getByRole("heading", { name: "Matchweek 15" })).toBeVisible();
+});
+
+test("fixtures PT/UK toggle", async ({ page }) => {
+  await page.goto("/fixtures?tz=UK");
+  await expect(page.getByText("7:00pm")).toBeVisible(); // Palace v Man United
+  await page.getByRole("link", { name: "PT" }).click();
+  await expect(page.getByText("11:00am")).toBeVisible();
+});

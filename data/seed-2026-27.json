@@ -1,0 +1,1228 @@
+{
+ "teams": [
+  "ARS",
+  "AVL",
+  "BHA",
+  "BOU",
+  "BRE",
+  "CHE",
+  "COV",
+  "CRY",
+  "EVE",
+  "FUL",
+  "HUL",
+  "IPS",
+  "LEE",
+  "LIV",
+  "MCI",
+  "MUN",
+  "NEW",
+  "NFO",
+  "SUN",
+  "TOT"
+ ],
+ "points_are_bad": {
+  "season": "2026-27",
+  "players": [
+   "James",
+   "Payton",
+   "Rio",
+   "Jace",
+   "Andrew",
+   "Kai"
+  ],
+  "totals_recorded": {
+   "James": 29,
+   "Payton": 36,
+   "Rio": 40,
+   "Jace": 27,
+   "Andrew": 37,
+   "Kai": 49
+  },
+  "benchmark_1_1_total": 26,
+  "note": "points_recorded is what the sheet shows; tbd = not played/postponed; missing prediction scored 5 in the sheet",
+  "weeks": [
+   {
+    "week": 1,
+    "chooser": "Andrew",
+    "home_raw": "Spurs",
+    "away_raw": "Brentford",
+    "home": "TOT",
+    "away": "BRE",
+    "final_home": 0,
+    "final_away": 3,
+    "predictions": {
+     "James": {
+      "home": 2,
+      "away": 1,
+      "points_recorded": 4
+     },
+     "Payton": {
+      "home": 1,
+      "away": 0,
+      "points_recorded": 4
+     },
+     "Rio": {
+      "home": null,
+      "away": null,
+      "points_recorded": 5
+     },
+     "Jace": {
+      "home": 2,
+      "away": 1,
+      "points_recorded": 4
+     },
+     "Andrew": {
+      "home": null,
+      "away": null,
+      "points_recorded": 5
+     },
+     "Kai": {
+      "home": null,
+      "away": null,
+      "points_recorded": 5
+     }
+    },
+    "benchmark_1_1_points": 3
+   },
+   {
+    "week": 2,
+    "chooser": "Kai",
+    "home_raw": "Ipswich Town ",
+    "away_raw": "Man United",
+    "home": "IPS",
+    "away": "MUN",
+    "final_home": 2,
+    "final_away": 5,
+    "predictions": {
+     "James": {
+      "home": 1,
+      "away": 2,
+      "points_recorded": 4
+     },
+     "Payton": {
+      "home": null,
+      "away": null,
+      "points_recorded": 5
+     },
+     "Rio": {
+      "home": 0,
+      "away": 2,
+      "points_recorded": 5
+     },
+     "Jace": {
+      "home": 1,
+      "away": 2,
+      "points_recorded": 4
+     },
+     "Andrew": {
+      "home": 0,
+      "away": 2,
+      "points_recorded": 5
+     },
+     "Kai": {
+      "home": 2,
+      "away": 1,
+      "points_recorded": 4
+     }
+    },
+    "benchmark_1_1_points": 5
+   },
+   {
+    "week": 3,
+    "chooser": "James",
+    "home_raw": "Chelsea",
+    "away_raw": "Arsenal",
+    "home": "CHE",
+    "away": "ARS",
+    "final_home": 1,
+    "final_away": 2,
+    "predictions": {
+     "James": {
+      "home": 1,
+      "away": 3,
+      "points_recorded": 1
+     },
+     "Payton": {
+      "home": 2,
+      "away": 1,
+      "points_recorded": 2
+     },
+     "Rio": {
+      "home": 2,
+      "away": 3,
+      "points_recorded": 2
+     },
+     "Jace": {
+      "home": 1,
+      "away": 2,
+      "points_recorded": 0
+     },
+     "Andrew": {
+      "home": 2,
+      "away": 2,
+      "points_recorded": 1
+     },
+     "Kai": {
+      "home": 3,
+      "away": 2,
+      "points_recorded": 2
+     }
+    },
+    "benchmark_1_1_points": 1
+   },
+   {
+    "week": 4,
+    "chooser": "Payton",
+    "home_raw": "United",
+    "away_raw": "City",
+    "home": "MUN",
+    "away": "MCI",
+    "final_home": 0,
+    "final_away": 1,
+    "predictions": {
+     "James": {
+      "home": 1,
+      "away": 2,
+      "points_recorded": 2
+     },
+     "Payton": {
+      "home": 0,
+      "away": 2,
+      "points_recorded": 1
+     },
+     "Rio": {
+      "home": 1,
+      "away": 3,
+      "points_recorded": 3
+     },
+     "Jace": {
+      "home": 1,
+      "away": 2,
+      "points_recorded": 2
+     },
+     "Andrew": {
+      "home": 2,
+      "away": 1,
+      "points_recorded": 2
+     },
+     "Kai": {
+      "home": null,
+      "away": null,
+      "points_recorded": 5
+     }
+    },
+    "benchmark_1_1_points": 1
+   },
+   {
+    "week": 5,
+    "chooser": "Rio",
+    "home_raw": "Brighton",
+    "away_raw": "Arsenal",
+    "home": "BHA",
+    "away": "ARS",
+    "final_home": 3,
+    "final_away": 0,
+    "predictions": {
+     "James": {
+      "home": 1,
+      "away": 2,
+      "points_recorded": 4
+     },
+     "Payton": {
+      "home": 0,
+      "away": 2,
+      "points_recorded": 5
+     },
+     "Rio": {
+      "home": 5,
+      "away": 0,
+      "points_recorded": 2
+     },
+     "Jace": {
+      "home": 2,
+      "away": 1,
+      "points_recorded": 2
+     },
+     "Andrew": {
+      "home": 1,
+      "away": 0,
+      "points_recorded": 2
+     },
+     "Kai": {
+      "home": 1,
+      "away": 2,
+      "points_recorded": 4
+     }
+    },
+    "benchmark_1_1_points": 3
+   },
+   {
+    "week": 6,
+    "chooser": "Jace",
+    "home_raw": "Hull City",
+    "away_raw": "Everton",
+    "home": "HUL",
+    "away": "EVE",
+    "final_home": 2,
+    "final_away": 2,
+    "predictions": {
+     "James": {
+      "home": 1,
+      "away": 1,
+      "points_recorded": 2
+     },
+     "Payton": {
+      "home": null,
+      "away": null,
+      "points_recorded": 5
+     },
+     "Rio": {
+      "home": 1,
+      "away": 0,
+      "points_recorded": 3
+     },
+     "Jace": {
+      "home": 1,
+      "away": 1,
+      "points_recorded": 2
+     },
+     "Andrew": {
+      "home": 1,
+      "away": 2,
+      "points_recorded": 1
+     },
+     "Kai": {
+      "home": 1,
+      "away": 1,
+      "points_recorded": 2
+     }
+    },
+    "benchmark_1_1_points": 2
+   },
+   {
+    "week": 7,
+    "chooser": "Andrew",
+    "home_raw": "Tottenham",
+    "away_raw": "Coventry",
+    "home": "TOT",
+    "away": "COV",
+    "final_home": 3,
+    "final_away": 1,
+    "predictions": {
+     "James": {
+      "home": 3,
+      "away": 1,
+      "points_recorded": 0
+     },
+     "Payton": {
+      "home": 3,
+      "away": 0,
+      "points_recorded": 1
+     },
+     "Rio": {
+      "home": 1,
+      "away": 2,
+      "points_recorded": 3
+     },
+     "Jace": {
+      "home": 1,
+      "away": 1,
+      "points_recorded": 2
+     },
+     "Andrew": {
+      "home": 2,
+      "away": 1,
+      "points_recorded": 1
+     },
+     "Kai": {
+      "home": 1,
+      "away": 3,
+      "points_recorded": 4
+     }
+    },
+    "benchmark_1_1_points": 2
+   },
+   {
+    "week": 8,
+    "chooser": "Kai",
+    "home_raw": "Liverpool",
+    "away_raw": "Brighton",
+    "home": "LIV",
+    "away": "BHA",
+    "final_home": 2,
+    "final_away": 0,
+    "predictions": {
+     "James": {
+      "home": 1,
+      "away": 3,
+      "points_recorded": 4
+     },
+     "Payton": {
+      "home": 1,
+      "away": 1,
+      "points_recorded": 2
+     },
+     "Rio": {
+      "home": null,
+      "away": null,
+      "points_recorded": 5
+     },
+     "Jace": {
+      "home": 1,
+      "away": 3,
+      "points_recorded": 4
+     },
+     "Andrew": {
+      "home": 2,
+      "away": 3,
+      "points_recorded": 3
+     },
+     "Kai": {
+      "home": 2,
+      "away": 3,
+      "points_recorded": 3
+     }
+    },
+    "benchmark_1_1_points": 2
+   },
+   {
+    "week": 9,
+    "chooser": "James",
+    "home_raw": "Chelsea",
+    "away_raw": "Man United",
+    "home": "CHE",
+    "away": "MUN",
+    "final_home": 2,
+    "final_away": 0,
+    "predictions": {
+     "James": {
+      "home": 2,
+      "away": 1,
+      "points_recorded": 1
+     },
+     "Payton": {
+      "home": 3,
+      "away": 0,
+      "points_recorded": 1
+     },
+     "Rio": {
+      "home": 2,
+      "away": 0,
+      "points_recorded": 0
+     },
+     "Jace": {
+      "home": 2,
+      "away": 1,
+      "points_recorded": 1
+     },
+     "Andrew": {
+      "home": 3,
+      "away": 2,
+      "points_recorded": 3
+     },
+     "Kai": {
+      "home": null,
+      "away": null,
+      "points_recorded": 5
+     }
+    },
+    "benchmark_1_1_points": 2
+   },
+   {
+    "week": 10,
+    "chooser": "Payton",
+    "home_raw": null,
+    "away_raw": null,
+    "home": null,
+    "away": null,
+    "final_home": null,
+    "final_away": null,
+    "predictions": {
+     "James": {
+      "home": null,
+      "away": null,
+      "points_recorded": "tbd"
+     },
+     "Payton": {
+      "home": null,
+      "away": null,
+      "points_recorded": "tbd"
+     },
+     "Rio": {
+      "home": null,
+      "away": null,
+      "points_recorded": "tbd"
+     },
+     "Jace": {
+      "home": null,
+      "away": null,
+      "points_recorded": "tbd"
+     },
+     "Andrew": {
+      "home": null,
+      "away": null,
+      "points_recorded": "tbd"
+     },
+     "Kai": {
+      "home": null,
+      "away": null,
+      "points_recorded": "tbd"
+     }
+    },
+    "benchmark_1_1_points": "tbd"
+   },
+   {
+    "week": 11,
+    "chooser": "Rio",
+    "home_raw": "Coventry",
+    "away_raw": "Palace",
+    "home": "COV",
+    "away": "CRY",
+    "final_home": 3,
+    "final_away": 2,
+    "predictions": {
+     "James": {
+      "home": 1,
+      "away": 1,
+      "points_recorded": 3
+     },
+     "Payton": {
+      "home": 1,
+      "away": 0,
+      "points_recorded": 4
+     },
+     "Rio": {
+      "home": 2,
+      "away": 1,
+      "points_recorded": 2
+     },
+     "Jace": {
+      "home": 2,
+      "away": 1,
+      "points_recorded": 2
+     },
+     "Andrew": {
+      "home": 0,
+      "away": 1,
+      "points_recorded": 4
+     },
+     "Kai": {
+      "home": null,
+      "away": null,
+      "points_recorded": 5
+     }
+    },
+    "benchmark_1_1_points": 3
+   },
+   {
+    "week": 12,
+    "chooser": "Jace",
+    "home_raw": null,
+    "away_raw": null,
+    "home": null,
+    "away": null,
+    "final_home": null,
+    "final_away": null,
+    "predictions": {
+     "James": {
+      "home": null,
+      "away": null,
+      "points_recorded": "tbd"
+     },
+     "Payton": {
+      "home": null,
+      "away": null,
+      "points_recorded": "tbd"
+     },
+     "Rio": {
+      "home": null,
+      "away": null,
+      "points_recorded": "tbd"
+     },
+     "Jace": {
+      "home": null,
+      "away": null,
+      "points_recorded": "tbd"
+     },
+     "Andrew": {
+      "home": null,
+      "away": null,
+      "points_recorded": "tbd"
+     },
+     "Kai": {
+      "home": null,
+      "away": null,
+      "points_recorded": "tbd"
+     }
+    },
+    "benchmark_1_1_points": "tbd"
+   },
+   {
+    "week": 13,
+    "chooser": "Andrew",
+    "home_raw": "(Jason) \nBournemouth",
+    "away_raw": "Brighton",
+    "home": "BOU",
+    "away": "BHA",
+    "final_home": 0,
+    "final_away": 0,
+    "predictions": {
+     "James": {
+      "home": 3,
+      "away": 1,
+      "points_recorded": 4
+     },
+     "Payton": {
+      "home": 2,
+      "away": 2,
+      "points_recorded": 4
+     },
+     "Rio": {
+      "home": 2,
+      "away": 3,
+      "points_recorded": 5
+     },
+     "Jace": {
+      "home": 1,
+      "away": 2,
+      "points_recorded": 3
+     },
+     "Andrew": {
+      "home": 2,
+      "away": 3,
+      "points_recorded": 5
+     },
+     "Kai": {
+      "home": null,
+      "away": null,
+      "points_recorded": 5
+     }
+    },
+    "benchmark_1_1_points": 2
+   },
+   {
+    "week": 14,
+    "chooser": "Kai",
+    "home_raw": "Spurs",
+    "away_raw": "Gooners",
+    "home": "TOT",
+    "away": "ARS",
+    "final_home": 1,
+    "final_away": 1,
+    "predictions": {
+     "James": {
+      "home": 1,
+      "away": 1,
+      "points_recorded": 0
+     },
+     "Payton": {
+      "home": 3,
+      "away": 1,
+      "points_recorded": 2
+     },
+     "Rio": {
+      "home": null,
+      "away": null,
+      "points_recorded": 5
+     },
+     "Jace": {
+      "home": 1,
+      "away": 2,
+      "points_recorded": 1
+     },
+     "Andrew": {
+      "home": null,
+      "away": null,
+      "points_recorded": 5
+     },
+     "Kai": {
+      "home": null,
+      "away": null,
+      "points_recorded": 5
+     }
+    },
+    "benchmark_1_1_points": 0
+   },
+   {
+    "week": 15,
+    "chooser": "James",
+    "home_raw": "Palace",
+    "away_raw": "Man United",
+    "home": "CRY",
+    "away": "MUN",
+    "final_home": null,
+    "final_away": null,
+    "predictions": {
+     "James": {
+      "home": null,
+      "away": null,
+      "points_recorded": "tbd"
+     },
+     "Payton": {
+      "home": 3,
+      "away": 4,
+      "points_recorded": "tbd"
+     },
+     "Rio": {
+      "home": 0,
+      "away": 0,
+      "points_recorded": "tbd"
+     },
+     "Jace": {
+      "home": null,
+      "away": null,
+      "points_recorded": "tbd"
+     },
+     "Andrew": {
+      "home": null,
+      "away": null,
+      "points_recorded": "tbd"
+     },
+     "Kai": {
+      "home": null,
+      "away": null,
+      "points_recorded": "tbd"
+     }
+    },
+    "benchmark_1_1_points": "tbd"
+   }
+  ]
+ },
+ "survivor": {
+  "season": "2026-27",
+  "players": {
+   "Andrew": {
+    "teams_left_recorded": 14,
+    "remaining": [
+     "ARS",
+     "AVL",
+     "BOU",
+     "COV",
+     "CRY",
+     "EVE",
+     "FUL",
+     "HUL",
+     "IPS",
+     "LEE",
+     "MCI",
+     "NEW",
+     "NFO",
+     "SUN"
+    ],
+    "picks": [
+     {
+      "matchweek": 2,
+      "raw": "United",
+      "team": "MUN"
+     },
+     {
+      "matchweek": 3,
+      "raw": "Liverpool",
+      "team": "LIV"
+     },
+     {
+      "matchweek": 4,
+      "raw": "Brighton",
+      "team": "BHA"
+     },
+     {
+      "matchweek": 5,
+      "raw": "Spurs",
+      "team": "TOT"
+     },
+     {
+      "matchweek": 6,
+      "raw": "Newcastle",
+      "team": "NEW"
+     },
+     {
+      "matchweek": 7,
+      "raw": "Spurs",
+      "team": "TOT"
+     },
+     {
+      "matchweek": 9,
+      "raw": "brentford",
+      "team": "BRE"
+     },
+     {
+      "matchweek": 11,
+      "raw": "Crystal Palace",
+      "team": "CRY"
+     },
+     {
+      "matchweek": 12,
+      "raw": "Crystal Palace",
+      "team": "CRY"
+     },
+     {
+      "matchweek": 13,
+      "raw": "Chelsea",
+      "team": "CHE"
+     }
+    ]
+   },
+   "Dustin": {
+    "teams_left_recorded": 19,
+    "remaining": [
+     "ARS",
+     "AVL",
+     "BHA",
+     "BOU",
+     "BRE",
+     "COV",
+     "CRY",
+     "EVE",
+     "FUL",
+     "HUL",
+     "IPS",
+     "LEE",
+     "LIV",
+     "MCI",
+     "MUN",
+     "NEW",
+     "NFO",
+     "SUN",
+     "TOT"
+    ],
+    "picks": [
+     {
+      "matchweek": 1,
+      "raw": "Tottenham",
+      "team": "TOT"
+     },
+     {
+      "matchweek": 2,
+      "raw": "Chelsea",
+      "team": "CHE"
+     },
+     {
+      "matchweek": 4,
+      "raw": "Aston Villa",
+      "team": "AVL"
+     },
+     {
+      "matchweek": 5,
+      "raw": "Ipswich",
+      "team": "IPS"
+     },
+     {
+      "matchweek": 9,
+      "raw": "Fleetwood mac",
+      "team": null
+     }
+    ]
+   },
+   "Jace": {
+    "teams_left_recorded": 14,
+    "remaining": [
+     "AVL",
+     "BHA",
+     "BRE",
+     "COV",
+     "CRY",
+     "EVE",
+     "FUL",
+     "HUL",
+     "IPS",
+     "LEE",
+     "NEW",
+     "NFO",
+     "SUN",
+     "TOT"
+    ],
+    "picks": [
+     {
+      "matchweek": 1,
+      "raw": "Arsenal",
+      "team": "ARS"
+     },
+     {
+      "matchweek": 2,
+      "raw": "Mans United",
+      "team": "MUN"
+     },
+     {
+      "matchweek": 3,
+      "raw": "Mans City bruh",
+      "team": "MCI"
+     },
+     {
+      "matchweek": 4,
+      "raw": "Liverpool",
+      "team": "LIV"
+     },
+     {
+      "matchweek": 5,
+      "raw": "NOTTINGHAM",
+      "team": "NFO"
+     },
+     {
+      "matchweek": 6,
+      "raw": "Newcastle",
+      "team": "NEW"
+     },
+     {
+      "matchweek": 7,
+      "raw": "Coventry",
+      "team": "COV"
+     },
+     {
+      "matchweek": 9,
+      "raw": "chelsea",
+      "team": "CHE"
+     },
+     {
+      "matchweek": 11,
+      "raw": "Bournemouth",
+      "team": "BOU"
+     },
+     {
+      "matchweek": 13,
+      "raw": "Liverpool",
+      "team": "LIV"
+     }
+    ]
+   },
+   "James": {
+    "teams_left_recorded": 12,
+    "remaining": [
+     "BRE",
+     "CHE",
+     "COV",
+     "CRY",
+     "EVE",
+     "FUL",
+     "IPS",
+     "LEE",
+     "MUN",
+     "NEW",
+     "NFO",
+     "SUN"
+    ],
+    "picks": [
+     {
+      "matchweek": 1,
+      "raw": "Arsenal",
+      "team": "ARS"
+     },
+     {
+      "matchweek": 2,
+      "raw": "Coventry",
+      "team": "COV"
+     },
+     {
+      "matchweek": 3,
+      "raw": "Brighton",
+      "team": "BHA"
+     },
+     {
+      "matchweek": 4,
+      "raw": "Chelsea",
+      "team": "CHE"
+     },
+     {
+      "matchweek": 5,
+      "raw": "Man City",
+      "team": "MCI"
+     },
+     {
+      "matchweek": 6,
+      "raw": "Brighton",
+      "team": "BHA"
+     },
+     {
+      "matchweek": 7,
+      "raw": "Spurs",
+      "team": "TOT"
+     },
+     {
+      "matchweek": 8,
+      "raw": "Brentford",
+      "team": "BRE"
+     },
+     {
+      "matchweek": 9,
+      "raw": "Aston Villa",
+      "team": "AVL"
+     },
+     {
+      "matchweek": 10,
+      "raw": "Liverpool",
+      "team": "LIV"
+     },
+     {
+      "matchweek": 11,
+      "raw": "Bournemouth",
+      "team": "BOU"
+     },
+     {
+      "matchweek": 12,
+      "raw": "Hull",
+      "team": "HUL"
+     },
+     {
+      "matchweek": 13,
+      "raw": "Villa",
+      "team": "AVL"
+     },
+     {
+      "matchweek": 15,
+      "raw": "Brentford",
+      "team": "BRE"
+     }
+    ]
+   },
+   "Kai": {
+    "teams_left_recorded": 17,
+    "remaining": [
+     "ARS",
+     "AVL",
+     "BOU",
+     "BRE",
+     "CHE",
+     "COV",
+     "CRY",
+     "EVE",
+     "FUL",
+     "HUL",
+     "IPS",
+     "LEE",
+     "LIV",
+     "NEW",
+     "NFO",
+     "SUN",
+     "TOT"
+    ],
+    "picks": [
+     {
+      "matchweek": 1,
+      "raw": "Chelsea",
+      "team": "CHE"
+     },
+     {
+      "matchweek": 2,
+      "raw": "Man United",
+      "team": "MUN"
+     },
+     {
+      "matchweek": 3,
+      "raw": "City",
+      "team": "MCI"
+     },
+     {
+      "matchweek": 4,
+      "raw": "Brighton",
+      "team": "BHA"
+     },
+     {
+      "matchweek": 5,
+      "raw": "NOTTINGHAM",
+      "team": "NFO"
+     },
+     {
+      "matchweek": 6,
+      "raw": "Newcastle",
+      "team": "NEW"
+     },
+     {
+      "matchweek": 7,
+      "raw": "Ipswich",
+      "team": "IPS"
+     },
+     {
+      "matchweek": 8,
+      "raw": "Brentford",
+      "team": "BRE"
+     }
+    ]
+   },
+   "Payton": {
+    "teams_left_recorded": 16,
+    "remaining": [
+     "ARS",
+     "AVL",
+     "BHA",
+     "BOU",
+     "BRE",
+     "CRY",
+     "EVE",
+     "FUL",
+     "HUL",
+     "IPS",
+     "LEE",
+     "LIV",
+     "MCI",
+     "MUN",
+     "NFO",
+     "SUN"
+    ],
+    "picks": [
+     {
+      "matchweek": 1,
+      "raw": "Man U",
+      "team": "MUN"
+     },
+     {
+      "matchweek": 2,
+      "raw": "Liverpoo",
+      "team": "LIV"
+     },
+     {
+      "matchweek": 3,
+      "raw": "Sunderland",
+      "team": "SUN"
+     },
+     {
+      "matchweek": 4,
+      "raw": "Liverpool",
+      "team": "LIV"
+     },
+     {
+      "matchweek": 5,
+      "raw": "SPurs",
+      "team": "TOT"
+     },
+     {
+      "matchweek": 6,
+      "raw": "Newcastle",
+      "team": "NEW"
+     },
+     {
+      "matchweek": 7,
+      "raw": "COYS by a million",
+      "team": "TOT"
+     },
+     {
+      "matchweek": 8,
+      "raw": "Ippy with the Switch",
+      "team": "IPS"
+     },
+     {
+      "matchweek": 9,
+      "raw": "Chelsea",
+      "team": "CHE"
+     },
+     {
+      "matchweek": 11,
+      "raw": "Coventry",
+      "team": "COV"
+     },
+     {
+      "matchweek": 13,
+      "raw": "Newcastle",
+      "team": "NEW"
+     },
+     {
+      "matchweek": 14,
+      "raw": "Everton",
+      "team": "EVE"
+     },
+     {
+      "matchweek": 15,
+      "raw": "Brentford",
+      "team": "BRE"
+     }
+    ]
+   },
+   "Rio": {
+    "teams_left_recorded": 15,
+    "remaining": [
+     "ARS",
+     "AVL",
+     "BHA",
+     "COV",
+     "CRY",
+     "EVE",
+     "FUL",
+     "HUL",
+     "IPS",
+     "LIV",
+     "MCI",
+     "MUN",
+     "NEW",
+     "NFO",
+     "SUN"
+    ],
+    "picks": [
+     {
+      "matchweek": 1,
+      "raw": "Liverpool",
+      "team": "LIV"
+     },
+     {
+      "matchweek": 2,
+      "raw": "Coventry",
+      "team": "COV"
+     },
+     {
+      "matchweek": 3,
+      "raw": "NOTTINGHAM",
+      "team": "NFO"
+     },
+     {
+      "matchweek": 4,
+      "raw": "Liverpool",
+      "team": "LIV"
+     },
+     {
+      "matchweek": 5,
+      "raw": "NOTTINGHAM",
+      "team": "NFO"
+     },
+     {
+      "matchweek": 6,
+      "raw": "Man U",
+      "team": "MUN"
+     },
+     {
+      "matchweek": 7,
+      "raw": "Hull",
+      "team": "HUL"
+     },
+     {
+      "matchweek": 8,
+      "raw": "Leed Platinum",
+      "team": "LEE"
+     },
+     {
+      "matchweek": 9,
+      "raw": "brentford",
+      "team": "BRE"
+     },
+     {
+      "matchweek": 10,
+      "raw": "Chelsea",
+      "team": "CHE"
+     },
+     {
+      "matchweek": 11,
+      "raw": "Bournemouth",
+      "team": "BOU"
+     },
+     {
+      "matchweek": 12,
+      "raw": "Spurs",
+      "team": "TOT"
+     },
+     {
+      "matchweek": 13,
+      "raw": "Chelsea",
+      "team": "CHE"
+     },
+     {
+      "matchweek": 14,
+      "raw": "Leeds",
+      "team": "LEE"
+     },
+     {
+      "matchweek": 15,
+      "raw": "Newcastle",
+      "team": "NEW"
+     }
+    ]
+   }
+  }
+ }
+}
