@@ -1,3 +1,7 @@
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { getSession, initials } from "@/lib/auth";
+import { Card } from "./ui";
 import { TabBar } from "./tab-bar";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -7,16 +11,78 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="font-display text-[22px] font-extrabold tracking-[0.04em] uppercase">
           Prem<span className="text-accent">Games</span>
         </div>
-        {/* Avatar initials come from the signed-in player once auth lands (WP2). */}
-        <div
-          aria-label="Your profile"
-          className="bg-surface-2 flex size-9 items-center justify-center rounded-full text-sm font-bold"
-        >
-          ?
-        </div>
+        <Suspense fallback={<div className="bg-surface-2 size-9 rounded-full" />}>
+          <Avatar />
+        </Suspense>
       </header>
       <TabBar />
-      <main className="mt-5">{children}</main>
+      <main className="mt-5">
+        <Suspense fallback={<ScreenSkeleton />}>
+          <Gate>{children}</Gate>
+        </Suspense>
+      </main>
+    </div>
+  );
+}
+
+async function Avatar() {
+  const session = await getSession();
+  const label = session.kind === "member" ? initials(session.player.displayName) : "?";
+  if (session.kind === "demo") {
+    return (
+      <div className="bg-surface-2 flex size-9 items-center justify-center rounded-full text-sm font-bold">
+        {label}
+      </div>
+    );
+  }
+  return (
+    <form action="/auth/signout" method="post">
+      <button
+        type="submit"
+        title="Sign out"
+        aria-label={`Sign out${session.kind === "member" ? ` ${session.player.displayName}` : ""}`}
+        className="bg-surface-2 flex size-11 items-center justify-center rounded-full text-sm font-bold"
+      >
+        {label}
+      </button>
+    </form>
+  );
+}
+
+async function Gate({ children }: { children: React.ReactNode }) {
+  const session = await getSession();
+  switch (session.kind) {
+    case "signed-out":
+      redirect("/login");
+    case "not-member":
+      return (
+        <Card>
+          <div className="font-display text-2xl font-extrabold uppercase">Not on the list yet</div>
+          <p className="text-muted mt-2 text-sm">
+            {session.email ?? "This email"} isn&apos;t in the league. Ask the league admin to add
+            you, then sign in again.
+          </p>
+        </Card>
+      );
+    case "demo":
+      return (
+        <>
+          <p className="rounded-btn border-line text-muted mb-4 border px-3 py-2 text-xs">
+            Demo mode: Supabase isn&apos;t configured, so this shows sample data.
+          </p>
+          {children}
+        </>
+      );
+    case "member":
+      return children;
+  }
+}
+
+function ScreenSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading" className="flex flex-col gap-2.5">
+      <div className="rounded-card bg-surface h-40 animate-pulse" />
+      <div className="rounded-card bg-surface h-20 animate-pulse" />
     </div>
   );
 }

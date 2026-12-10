@@ -1,0 +1,43 @@
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+import { supabaseConfigured } from "./env";
+
+const PUBLIC_PATHS = ["/login", "/auth"];
+
+/**
+ * Refreshes the Supabase session cookie on each request and sends signed-out
+ * visitors to /login. This is an optimistic check only: pages and the
+ * database enforce access themselves.
+ */
+export async function updateSession(request: NextRequest) {
+  let response = NextResponse.next({ request });
+  if (!supabaseConfigured()) return response;
+
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll: (toSet) => {
+          toSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request });
+          toSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        },
+      },
+    },
+  );
+
+  // Don't put code between createServerClient and getClaims: it refreshes the session.
+  const { data } = await supabase.auth.getClaims();
+  const signedIn = Boolean(data?.claims);
+  const isPublic = PUBLIC_PATHS.some((p) => request.nextUrl.pathname.startsWith(p));
+
+  if (!signedIn && !isPublic) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/login";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+  return response;
+}
