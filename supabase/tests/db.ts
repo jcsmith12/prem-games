@@ -19,13 +19,21 @@ export async function createTestDatabase(adminUrl: string) {
   const admin = new Client({ connectionString: adminUrl });
   await admin.connect();
   await admin.query(`create database ${name}`);
-  await admin.end();
 
   const url = new URL(adminUrl);
   url.pathname = `/${name}`;
   const db = new Client({ connectionString: url.toString() });
   await db.connect();
-  for (const f of files) await db.query(readFileSync(f, "utf8"));
+  // Roles are cluster-wide, so test files setting up in parallel would race to
+  // create them in the shim. Serialise setup with an advisory lock taken in the
+  // shared admin database (advisory locks are per database).
+  await admin.query("select pg_advisory_lock(727001)");
+  try {
+    for (const f of files) await db.query(readFileSync(f, "utf8"));
+  } finally {
+    await admin.query("select pg_advisory_unlock(727001)");
+    await admin.end();
+  }
 
   return {
     db,
