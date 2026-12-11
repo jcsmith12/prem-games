@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { LinkError } from "./link-error";
 import { LoginForm } from "./login-form";
 
 export const metadata = { title: "Sign in · Prem Games" };
@@ -12,6 +14,9 @@ export default function LoginPage() {
         Survivor and Points are Bad for the office league. Sign in with the email the league admin
         added for you.
       </p>
+      <Suspense fallback={null}>
+        <LinkError />
+      </Suspense>
       <LoginForm />
     </main>
   );

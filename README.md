@@ -46,6 +46,8 @@ insert into pab_entries (season_id, player_id, rotation_order)
 
 **Sign-in emails need your own SMTP.** Supabase's built-in mailer only sends to members of your Supabase team, 2 emails an hour. Under Authentication → Emails → SMTP settings, add a free sender; Gmail works for a league this size (`smtp.gmail.com`, port 465, your Gmail address as user, and a Google [app password](https://myaccount.google.com/apppasswords) as password).
 
+**Magic link template.** Under Authentication → Emails → Templates → Magic Link, make the link `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email`. This signs people in even if they open the email on a different device or browser from the one they asked on (the default link only works in the same browser).
+
 Players sign in with an emailed magic link; the first sign-in links their account to their row (`claim_player()`). Anyone else who signs in sees "Not on the list yet".
 
 **Security model.** Row Level Security and triggers enforce the rules in the database, not just the UI: players only write their own picks/predictions, and only before the lock; other players' Survivor picks are hidden until the matchweek locks and PaB predictions until kickoff; emails are not readable by members. Admin and cron writes run server-side with the service role key, which bypasses these checks, and must write `audit_log`. `supabase/tests/rls.test.ts` proves each rule.
