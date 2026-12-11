@@ -1,8 +1,9 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { supabaseConfigured } from "./env";
+import { supabaseConfigured, supabasePublicKey, supabaseUrl } from "./env";
 
-const PUBLIC_PATHS = ["/login", "/auth"];
+// /api/cron authenticates itself with a bearer secret.
+const PUBLIC_PATHS = ["/login", "/auth", "/api/cron"];
 
 /**
  * Refreshes the Supabase session cookie on each request and sends signed-out
@@ -13,20 +14,16 @@ export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   if (!supabaseConfigured()) return response;
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll: () => request.cookies.getAll(),
-        setAll: (toSet) => {
-          toSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
-          toSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
-        },
+  const supabase = createServerClient(supabaseUrl()!, supabasePublicKey()!, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll: (toSet) => {
+        toSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        toSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
       },
     },
-  );
+  });
 
   // Don't put code between createServerClient and getClaims: it refreshes the session.
   const { data } = await supabase.auth.getClaims();
