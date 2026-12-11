@@ -13,3 +13,8 @@ test("fixtures PT/UK toggle", async ({ page }) => {
   await page.getByRole("link", { name: "PT" }).click();
   await expect(page.getByText("11:00am")).toBeVisible();
 });
+
+test("admin is closed to non-admins", async ({ page }) => {
+  await page.goto("/admin");
+  await expect(page.getByText("Admins only")).toBeVisible();
+});
