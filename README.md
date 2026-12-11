@@ -50,6 +50,18 @@ Players sign in with an emailed magic link; the first sign-in links their accoun
 
 Without Supabase env vars the app runs in a read-only **demo mode** on sample data (used by local dev and the CI smoke tests).
 
+## Fixtures and results sync
+
+`/api/cron/sync-fixtures` pulls fixtures and final scores from football-data.org (free tier), upserts them by match id, then scores: Survivor picks become win / draw / loss (void if postponed), Points are Bad weeks lock at kickoff and become `scored` at full time, and the next Points are Bad week is created with its chooser from the rotation. Results an admin has overridden are never overwritten. Every step is idempotent.
+
+It runs from **Supabase pg_cron** (Vercel's free plan only allows daily crons): every 15 minutes with `scope=auto` (polls the API only while a matchweek is in play) and daily at 03:00 UTC with `scope=full`. The bearer secret is generated inside Supabase Vault by `supabase/migrations/*_cron.sql`, so nobody copies it. After the first deploy, run once in the SQL editor:
+
+```sql
+select public.schedule_sync('https://<your-app>.vercel.app');
+```
+
+Needs `FOOTBALL_DATA_TOKEN` and `SUPABASE_SERVICE_ROLE_KEY` in the app's env.
+
 ## Layout
 
 ```
@@ -61,7 +73,9 @@ lib/time.ts         Kickoff formatting in PT / UK
 lib/supabase/       Browser, server and proxy (session refresh) Supabase clients
 lib/auth.ts         Current player / membership check
 supabase/           SQL migrations, seed, and database security tests
-lib/sample/         MW15 sample fixtures until the data sync (WP3) lands
+lib/football-data/  API client (rate limit + retry) and club-name mapping
+lib/sync/           Pure sync/scoring planner (unit-tested) and the runner the cron route calls
+lib/sample/         MW15 sample fixtures for demo mode
 ```
 
 ## Status
@@ -70,4 +84,5 @@ lib/sample/         MW15 sample fixtures until the data sync (WP3) lands
 - [x] Scoring, rotation and time-zone logic, checked against every recorded week of the 2026-27 sheet
 - [x] Floodlight theme, AppShell, Fixtures screen (sample MW15 data)
 - [x] **WP2 Schema + RLS + auth**: migrations, lock triggers, standings views, magic-link sign-in, allow-list join
-- [ ] WP3 Data sync · WP4 Import · WP5 UI kit · WP6 Survivor · WP7 Points are Bad · WP8 Admin · WP9 Deploy
+- [x] **WP3 Data sync**: football-data.org client, idempotent sync + scoring, Supabase-scheduled
+- [ ] WP4 Import · WP5 UI kit · WP6 Survivor · WP7 Points are Bad · WP8 Admin · WP9 Deploy
