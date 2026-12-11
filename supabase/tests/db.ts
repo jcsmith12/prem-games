@@ -9,6 +9,7 @@ const ROOT = join(__dirname, "..");
 const files = [
   join(ROOT, "tests", "supabase-shim.sql"),
   join(ROOT, "migrations", "20261210000001_schema.sql"),
+  join(ROOT, "migrations", "20261211000002_pab_entries_in.sql"),
   join(ROOT, "seed.sql"),
 ];
 
