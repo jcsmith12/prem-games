@@ -11,6 +11,18 @@ const PUBLIC_PATHS = ["/login", "/auth", "/api/cron"];
  * database enforce access themselves.
  */
 export async function updateSession(request: NextRequest) {
+  // Supabase sends people back to the Site URL (e.g. "/?code=…") when the
+  // redirect isn't allow-listed or the template links there; finish sign-in.
+  const params = request.nextUrl.searchParams;
+  if (
+    !request.nextUrl.pathname.startsWith("/auth") &&
+    (params.has("code") || params.has("token_hash"))
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/auth/confirm";
+    return NextResponse.redirect(url);
+  }
+
   let response = NextResponse.next({ request });
   if (!supabaseConfigured()) return response;
 
