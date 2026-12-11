@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSession, initials } from "@/lib/auth";
 import { Card } from "./ui";
@@ -11,9 +12,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="font-display text-[22px] font-extrabold tracking-[0.04em] uppercase">
           Prem<span className="text-accent">Games</span>
         </div>
-        <Suspense fallback={<div className="bg-surface-2 size-9 rounded-full" />}>
-          <Avatar />
-        </Suspense>
+        <div className="flex items-center gap-2">
+          <Suspense fallback={null}>
+            <AdminLink />
+          </Suspense>
+          <Suspense fallback={<div className="bg-surface-2 size-9 rounded-full" />}>
+            <Avatar />
+          </Suspense>
+        </div>
       </header>
       <TabBar />
       <main className="mt-5">
@@ -22,6 +28,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </Suspense>
       </main>
     </div>
+  );
+}
+
+async function AdminLink() {
+  const session = await getSession();
+  if (session.kind !== "member" || !session.player.isAdmin) return null;
+  return (
+    <Link
+      href="/admin"
+      className="text-muted hover:text-text flex min-h-11 items-center px-2 text-xs font-semibold"
+    >
+      Admin
+    </Link>
   );
 }
 

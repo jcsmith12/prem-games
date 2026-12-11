@@ -1,0 +1,362 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { getAdmin } from "@/lib/admin/guard";
+import { getAdminData, type AdminData } from "@/lib/data/admin";
+import { formatKickoff, formatDay, LEAGUE_ZONES } from "@/lib/time";
+import { Card } from "@/components/ui";
+import { Notice } from "@/components/ui-extra";
+import {
+  AddPlayerForm,
+  MembershipButtons,
+  PabWeekForm,
+  PickForm,
+  RescoreButton,
+  ResultRow,
+} from "@/components/admin/forms";
+
+export const metadata = { title: "Admin · Prem Games" };
+
+const SECTIONS = [
+  ["results", "Results"],
+  ["pab", "Points are Bad"],
+  ["picks", "Picks"],
+  ["players", "Players"],
+  ["teams", "Teams"],
+  ["log", "Log"],
+] as const;
+type Section = (typeof SECTIONS)[number][0];
+const PT = LEAGUE_ZONES.PT;
+
+export default function AdminPage({ searchParams }: PageProps<"/admin">) {
+  return (
+    <Suspense fallback={<div className="rounded-card bg-surface h-64 animate-pulse" />}>
+      <Admin searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Admin({ searchParams }: Pick<PageProps<"/admin">, "searchParams">) {
+  const admin = await getAdmin();
+  if (!admin) return <Notice title="Admins only">This page is for the league admin.</Notice>;
+
+  const { s, mw } = await searchParams;
+  const section: Section = SECTIONS.some(([k]) => k === s) ? (s as Section) : "results";
+  const data = await getAdminData(mw ? Number(mw) : undefined);
+  if (!data) return <Notice title="No season">There&apos;s no current season yet.</Notice>;
+
+  return (
+    <>
+      <h1 className="font-display text-[34px] leading-none font-extrabold uppercase">Admin</h1>
+      <p className="text-muted mt-1 text-sm">
+        Only you can see this. Every change is written to the log.
+      </p>
+      <nav
+        aria-label="Admin sections"
+        className="-mx-5 mt-4 flex [scrollbar-width:none] gap-1.5 overflow-x-auto px-5 pb-1"
+      >
+        {SECTIONS.map(([k, label]) => (
+          <Link
+            key={k}
+            href={`/admin?s=${k}`}
+            aria-current={k === section ? "page" : undefined}
+            className={
+              "flex min-h-10 flex-none items-center rounded-full border px-3.5 text-[13px] " +
+              (k === section
+                ? "bg-accent border-accent text-bg font-bold"
+                : "border-line bg-surface text-muted font-semibold")
+            }
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+      <div className="mt-5">
+        {section === "results" && <Results data={data} />}
+        {section === "pab" && <Pab data={data} />}
+        {section === "picks" && <Picks data={data} />}
+        {section === "players" && <Players data={data} />}
+        {section === "teams" && (
+          <Notice title="Teams">
+            Notifications to the Football chat arrive in the next update: message on/off switches, a
+            test button and the send log will live here.
+          </Notice>
+        )}
+        {section === "log" && <Log data={data} />}
+      </div>
+    </>
+  );
+}
+
+const H2 = ({ children }: { children: React.ReactNode }) => (
+  <h2 className="font-display mb-2.5 text-2xl font-bold uppercase">{children}</h2>
+);
+
+function Results({ data }: { data: AdminData }) {
+  const n = data.shown?.number ?? 0;
+  const has = (k: number) => data.matchweeks.some((m) => m.number === k);
+  const step =
+    "rounded-btn border-line bg-surface flex min-h-10 min-w-10 items-center justify-center border font-bold";
+  return (
+    <>
+      <div className="flex items-center justify-between">
+        <H2>Matchweek {n} results</H2>
+        <div className="flex gap-1.5">
+          {has(n - 1) ? (
+            <Link
+              className={step}
+              aria-label="Previous matchweek"
+              href={`/admin?s=results&mw=${n - 1}`}
+            >
+              ‹
+            </Link>
+          ) : null}
+          {has(n + 1) ? (
+            <Link
+              className={step}
+              aria-label="Next matchweek"
+              href={`/admin?s=results&mw=${n + 1}`}
+            >
+              ›
+            </Link>
+          ) : null}
+        </div>
+      </div>
+      <p className="text-muted mb-3 text-xs">
+        Scores come from the data feed every 15 minutes. Override one only if the feed is wrong; it
+        sticks until you hand it back to the feed.
+      </p>
+      <Card className="py-1">
+        <ul>
+          {data.fixtures.map((f) => (
+            <ResultRow
+              key={f.id}
+              id={f.id}
+              home={f.home.name}
+              away={f.away.name}
+              homeGoals={f.homeGoals}
+              awayGoals={f.awayGoals}
+              status={f.status}
+              overridden={f.overridden}
+            />
+          ))}
+        </ul>
+      </Card>
+      <Card className="mt-2.5">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <b>Re-score everything</b>
+            <p className="text-muted text-xs">
+              Recalculates Survivor ticks and Points are Bad weeks from the stored results.
+            </p>
+          </div>
+          <RescoreButton />
+        </div>
+      </Card>
+    </>
+  );
+}
+
+function Pab({ data }: { data: AdminData }) {
+  const w = data.pabWeek;
+  if (!w)
+    return (
+      <Notice title="No week yet">
+        The Points are Bad week is created when matchweek {data.current?.number} opens.
+      </Notice>
+    );
+  const entries = data.players
+    .filter((p) => p.pabEntryId != null)
+    .sort((a, b) => a.rotationOrder! - b.rotationOrder!)
+    .map((p) => ({ id: p.pabEntryId!, name: p.name }));
+  const i = entries.findIndex((e) => e.id === w.chooserEntryId);
+  const rota = entries.length
+    ? Array.from({ length: entries.length }, (_, k) => entries[(i + k) % entries.length])
+    : [];
+  return (
+    <>
+      <H2>Points are Bad · week {w.weekNumber}</H2>
+      <Card>
+        <div className="mb-3 flex items-center justify-between">
+          <span className="text-muted text-sm">Status</span>
+          <span
+            className={`rounded-full px-2.5 py-1 text-xs font-bold ${w.status === "void" ? "text-bg bg-[#FF7A6B]" : "bg-accent text-bg"}`}
+          >
+            {w.status.replace("_", " ")}
+          </span>
+        </div>
+        <PabWeekForm
+          weekId={w.id}
+          weekNumber={w.weekNumber}
+          status={w.status}
+          chooserEntryId={w.chooserEntryId}
+          fixtureId={w.fixtureId}
+          predictions={w.predictions}
+          nextChooser={rota[1]?.name ?? "the next person"}
+          entries={entries}
+          fixtures={data.currentFixtures.map((f) => ({
+            id: f.id,
+            label: `${f.home.name} v ${f.away.name} · ${formatDay(new Date(f.kickoff), PT)} ${formatKickoff(new Date(f.kickoff), PT)} PT`,
+          }))}
+        />
+      </Card>
+      <H2>
+        <span className="mt-6 block">Rotation</span>
+      </H2>
+      <Card className="py-1">
+        <ul>
+          {rota.map((e, k) => (
+            <li
+              key={e.id}
+              className="border-surface-2 flex items-center gap-3 border-b py-3 last:border-0"
+            >
+              <span className="text-muted w-14 text-sm">Wk {w.weekNumber + k}</span>
+              <span className="flex-1 font-semibold">{e.name}</span>
+              {k === 0 && (
+                <span className="bg-accent text-bg rounded-full px-2 py-1 text-[11px] font-bold">
+                  This week
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </Card>
+    </>
+  );
+}
+
+function Picks({ data }: { data: AdminData }) {
+  const fx = data.pabWeek?.fixtureId
+    ? data.currentFixtures.find((f) => f.id === data.pabWeek!.fixtureId)
+    : undefined;
+  const players = data.players
+    .filter((p) => p.survivorEntryId != null || p.pabEntryId != null)
+    .map((p) => {
+      const sp = data.survivorPicks.find((x) => x.entryId === p.survivorEntryId);
+      const pr = data.predictions.find((x) => x.entryId === p.pabEntryId);
+      return {
+        id: p.id,
+        name: p.name,
+        inSurvivor: p.survivorEntryId != null,
+        inPab: p.pabEntryId != null,
+        survivorPick: sp
+          ? (data.currentFixtures
+              .flatMap((f) => [f.home, f.away])
+              .find((c) => c.code === sp.clubCode)?.name ?? sp.clubCode)
+          : null,
+        prediction: pr ? `${pr.home}–${pr.away}` : null,
+      };
+    });
+  const missS = players.filter((p) => p.inSurvivor && !p.survivorPick).map((p) => p.name);
+  const missP = players.filter((p) => p.inPab && !p.prediction).map((p) => p.name);
+  const clubs = data.currentFixtures
+    .flatMap((f) => [f.home, f.away])
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((c) => ({ id: c.id, name: c.name }));
+  return (
+    <>
+      <H2>Enter a pick for someone</H2>
+      <p className="text-muted mb-3 text-xs">
+        For when someone sends their pick in the chat. Still to pick in Survivor:{" "}
+        {missS.join(", ") || "nobody"}. Still to predict in Points are Bad:{" "}
+        {missP.join(", ") || "nobody"}. This works after the deadline too.
+      </p>
+      <Card>
+        <PickForm
+          players={players}
+          matchweekId={data.current?.id ?? null}
+          matchweekNumber={data.current?.number ?? null}
+          clubs={clubs}
+          week={
+            data.pabWeek
+              ? {
+                  id: data.pabWeek.id,
+                  number: data.pabWeek.weekNumber,
+                  game: fx ? `${fx.home.name} v ${fx.away.name}` : null,
+                }
+              : null
+          }
+        />
+      </Card>
+    </>
+  );
+}
+
+function Players({ data }: { data: AdminData }) {
+  return (
+    <>
+      <H2>Players</H2>
+      <Card className="py-1">
+        <ul>
+          {data.players.map((p) => (
+            <li
+              key={p.id}
+              className="border-surface-2 flex items-center gap-3 border-b py-3 last:border-0"
+            >
+              <div className="flex-1">
+                <div className="font-semibold">
+                  {p.name}
+                  {p.isAdmin && (
+                    <span className="bg-accent text-bg ml-2 rounded-full px-2 py-0.5 text-[11px] font-bold">
+                      Admin
+                    </span>
+                  )}
+                </div>
+                <div className="text-muted text-xs break-all">
+                  {p.email}
+                  {p.signedIn ? "" : " · not signed in yet"}
+                </div>
+              </div>
+              <MembershipButtons
+                playerId={p.id}
+                inSurvivor={p.survivorEntryId != null}
+                inPab={p.pabEntryId != null}
+              />
+            </li>
+          ))}
+        </ul>
+      </Card>
+      <H2>
+        <span className="mt-6 block">Add a player</span>
+      </H2>
+      <Card>
+        <AddPlayerForm />
+      </Card>
+    </>
+  );
+}
+
+function Log({ data }: { data: AdminData }) {
+  const fmt = (iso: string) =>
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: PT,
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    }).format(new Date(iso));
+  return (
+    <>
+      <H2>Change log</H2>
+      {data.log.length === 0 ? (
+        <Notice title="Nothing yet">Admin changes will show up here.</Notice>
+      ) : (
+        <Card className="py-1">
+          <ul>
+            {data.log.map((l, i) => (
+              <li
+                key={i}
+                className="border-surface-2 flex gap-3 border-b py-3 text-sm last:border-0"
+              >
+                <span className="text-muted w-24 flex-none text-xs">{fmt(l.at)}</span>
+                <span className="flex-1">
+                  <b>{l.action}</b> · {l.target}
+                  {l.actor ? <span className="text-muted"> · {l.actor}</span> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+    </>
+  );
+}
