@@ -12,9 +12,11 @@ const barlow = Barlow_Condensed({
 export const metadata: Metadata = {
   title: "Prem Games",
   description: "The office Premier League games: Survivor and Points are Bad.",
+  // Opened from the home screen, iPhones show it full screen with a dark status bar.
+  appleWebApp: { capable: true, title: "Prem Games", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { themeColor: "#0B0F14" };
+export const viewport: Viewport = { themeColor: "#0B0F14", viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
