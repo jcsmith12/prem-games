@@ -121,7 +121,7 @@ export function PickBoard({
       ))}
 
       <div className="border-line bg-bg fixed inset-x-0 bottom-0 z-10 border-t">
-        <div className="mx-auto flex max-w-[480px] items-center gap-3 px-5 pt-3.5 pb-6">
+        <div className="mx-auto flex max-w-[480px] items-center gap-3 px-5 pt-3.5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
           <div className="min-w-0 flex-1">
             <div className="text-muted text-xs" role="status" aria-live="polite">
               {error ??

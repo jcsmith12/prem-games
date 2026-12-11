@@ -18,3 +18,13 @@ test("admin is closed to non-admins", async ({ page }) => {
   await page.goto("/admin");
   await expect(page.getByText("Admins only")).toBeVisible();
 });
+
+test("can be added to the home screen", async ({ request }) => {
+  const res = await request.get("/manifest.webmanifest");
+  expect(res.ok()).toBe(true);
+  const m = await res.json();
+  expect(m.display).toBe("standalone");
+  expect(m.icons.map((i: { src: string }) => i.src)).toContain("/icons/maskable-512.png");
+  expect((await request.get("/icons/icon-192.png")).ok()).toBe(true);
+  expect((await request.get("/apple-icon.png")).ok()).toBe(true);
+});
