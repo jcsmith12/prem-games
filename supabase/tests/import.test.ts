@@ -52,7 +52,10 @@ describe.skipIf(!URL)("2026-27 season import", () => {
       const rest = CLUB_CODES.filter(
         (c) => !week || (c !== week.home && c !== week.away),
       ) as string[];
-      if (week) pairs.push([week.home!, week.away!]);
+      // Weeks 1–3 were really played the other way round from how the sheet
+      // writes them (as on the live site); the sheet's order comes up later.
+      const flipped = week !== undefined && mw <= 3;
+      if (week) pairs.push(flipped ? [week.away!, week.home!] : [week.home!, week.away!]);
       const rot = mw % rest.length;
       const order = [...rest.slice(rot), ...rest.slice(0, rot)];
       const pabPairs = new Set(seed.points_are_bad.weeks.map((w) => `${w.home}-${w.away}`));
@@ -63,8 +66,20 @@ describe.skipIf(!URL)("2026-27 season import", () => {
       }
       for (const [i, [h, a]] of pairs.entries()) {
         const isPab = week && i === 0;
-        const hg = future ? null : isPab ? week.final_home : (mw + i) % 3;
-        const ag = future ? null : isPab ? week.final_away : (mw * 2 + i) % 2;
+        const hg = future
+          ? null
+          : isPab
+            ? flipped
+              ? week.final_away
+              : week.final_home
+            : (mw + i) % 3;
+        const ag = future
+          ? null
+          : isPab
+            ? flipped
+              ? week.final_home
+              : week.final_away
+            : (mw * 2 + i) % 2;
         await db.query(
           `insert into fixtures (matchweek_id, home_club_id, away_club_id, kickoff, status, home_goals, away_goals)
            values ($1, (select id from clubs where code = $2), (select id from clubs where code = $3),
@@ -72,6 +87,20 @@ describe.skipIf(!URL)("2026-27 season import", () => {
           [rows[0].id, h, a, future ? 1 : mw - 20, future ? "TIMED" : "FINISHED", hg, ag],
         );
       }
+    }
+
+    // The sheet-order pairings of weeks 1–3, still to be played in matchweek 16.
+    await db.query(
+      `insert into matchweeks (season_id, number, first_kickoff, status)
+       select id, 16, now() + interval '30 days', 'upcoming' from seasons where is_current`,
+    );
+    for (const w of seed.points_are_bad.weeks.filter((w) => w.week <= 3)) {
+      await db.query(
+        `insert into fixtures (matchweek_id, home_club_id, away_club_id, kickoff, status)
+         values ((select id from matchweeks where number = 16), (select id from clubs where code = $1),
+                 (select id from clubs where code = $2), now() + interval '30 days', 'TIMED')`,
+        [w.home, w.away],
+      );
     }
 
     const res = await db.query(buildImportSql(seed));
@@ -92,9 +121,22 @@ describe.skipIf(!URL)("2026-27 season import", () => {
 
   it("reproduces the sheet's PaB totals, the 1–1 bot and void weeks", () => {
     const pab = report.filter((r) => r.check_name.startsWith("points are bad"));
-    expect(pab.length).toBe(7);
+    expect(pab.length).toBe(7 + 12); // 6 players + bot, and 12 played weeks' results
     expect(pab.filter((r) => r.result !== "ok")).toEqual([]);
     expect(report.find((r) => r.check_name === "void weeks")?.detail).toBe("week 10, week 12");
+  });
+
+  it("scores a week the sheet writes the other way round, flipping predictions", async () => {
+    const { rows } = await db.query(
+      `select w.status, h.code as home, pr.home_goals, pr.away_goals
+       from pab_weeks w join fixtures f on f.id = w.fixture_id join clubs h on h.id = f.home_club_id
+       join pab_predictions pr on pr.week_id = w.id join pab_entries e on e.id = pr.entry_id
+       join players p on p.id = e.player_id
+       where w.week_number = 1 and p.display_name = 'James'`,
+    );
+    // Sheet: Spurs v Brentford, James 2–1. Real fixture: Brentford at home.
+    expect(rows[0]).toEqual({ status: "scored", home: "BRE", home_goals: 1, away_goals: 2 });
+    expect(report.find((r) => r.detail.startsWith("week 1 "))?.detail).toContain("played at BRE");
   });
 
   it("reports Survivor reconciliation per player", () => {
@@ -108,6 +150,33 @@ describe.skipIf(!URL)("2026-27 season import", () => {
        where w.week_number = 15`,
     );
     expect(rows[0]).toEqual({ status: "open", display_name: "James", n: 2 });
+  });
+
+  it("--fix-pab re-points played weeks and leaves Survivor and the current week alone", async () => {
+    // Put week 1 back how the first import left it on the live site.
+    await db.query(
+      `update pab_weeks set status = 'open', fixture_id = (
+         select f.id from fixtures f join matchweeks m on m.id = f.matchweek_id where m.number = 16 limit 1)
+       where week_number = 1`,
+    );
+    const count = async (sql: string) => Number((await db.query(sql)).rows[0].n);
+    const picks = await count("select count(*) as n from survivor_picks");
+    const wk15 = await count(
+      "select count(*) as n from pab_predictions pr join pab_weeks w on w.id = pr.week_id where w.week_number = 15",
+    );
+    const res = await db.query(buildImportSql(seed, { pabOnly: true }));
+    const rows = (Array.isArray(res) ? res : [res]).find((r) =>
+      r.fields?.some((f: { name: string }) => f.name === "check_name"),
+    )!.rows as typeof report;
+    expect(
+      rows.filter((r) => r.check_name.startsWith("points are bad") && r.result !== "ok"),
+    ).toEqual([]);
+    expect(await count("select count(*) as n from survivor_picks")).toBe(picks);
+    expect(
+      await count(
+        "select count(*) as n from pab_predictions pr join pab_weeks w on w.id = pr.week_id where w.week_number = 15",
+      ),
+    ).toBe(wk15);
   });
 
   it("refuses to run twice without --force", async () => {

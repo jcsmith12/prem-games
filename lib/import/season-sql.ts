@@ -40,7 +40,16 @@ export interface Seed {
 const q = (s: string) => `'${s.replace(/'/g, "''")}'`;
 const n = (v: number | null) => (v === null ? "null" : String(v));
 
-export function buildImportSql(seed: Seed, opts: { force?: boolean } = {}): string {
+/**
+ * force: wipe all picks and predictions and import again.
+ * pabOnly: re-point only the already-played Points are Bad weeks and replace
+ * their predictions; Survivor and the current week are left as they are.
+ */
+export function buildImportSql(
+  seed: Seed,
+  opts: { force?: boolean; pabOnly?: boolean } = {},
+): string {
+  const played = opts.pabOnly ? "where w.final_home is not null" : "";
   const surv = Object.entries(seed.survivor.players).flatMap(([name, p]) =>
     p.picks
       .filter((k) => k.team !== null)
@@ -52,7 +61,7 @@ export function buildImportSql(seed: Seed, opts: { force?: boolean } = {}): stri
   );
   const weeks = seed.points_are_bad.weeks.map(
     (w) =>
-      `(${w.week}, ${q(w.chooser)}, ${w.home ? q(w.home) : "null"}, ${w.away ? q(w.away) : "null"})`,
+      `(${w.week}, ${q(w.chooser)}, ${w.home ? q(w.home) : "null"}, ${w.away ? q(w.away) : "null"}, ${n(w.final_home)}, ${n(w.final_away)})`,
   );
   const preds = seed.points_are_bad.weeks.flatMap((w) =>
     Object.entries(w.predictions)
@@ -69,7 +78,7 @@ export function buildImportSql(seed: Seed, opts: { force?: boolean } = {}): stri
 begin;
 
 do $$ begin
-  if ${opts.force ? "false" : "true"} and (exists (select 1 from public.survivor_picks) or exists (select 1 from public.pab_predictions)) then
+  if ${opts.force || opts.pabOnly ? "false" : "true"} and (exists (select 1 from public.survivor_picks) or exists (select 1 from public.pab_predictions)) then
     raise exception 'Picks or predictions already exist. Re-generate with --force to import anyway.';
   end if;
   if not exists (select 1 from public.fixtures f join public.matchweeks m on m.id = f.matchweek_id where m.number = 1 and f.status = 'FINISHED') then
@@ -85,7 +94,7 @@ create temp table imp_remaining (player text, left_recorded int, remaining text[
 insert into imp_remaining values
   ${remaining.join(",\n  ")};
 
-create temp table imp_weeks (week int, chooser text, home text, away text) on commit drop;
+create temp table imp_weeks (week int, chooser text, home text, away text, final_home int, final_away int) on commit drop;
 insert into imp_weeks values
   ${weeks.join(",\n  ")};
 
@@ -98,7 +107,10 @@ insert into imp_totals values
   ${totals.join(",\n  ")};
 
 ${opts.force ? `delete from public.pab_predictions;\ndelete from public.survivor_picks;\n` : ""}
--- ── Survivor: each pick's fixture is the picked club's match that matchweek;
+${
+  opts.pabOnly
+    ? ""
+    : `-- ── Survivor: each pick's fixture is the picked club's match that matchweek;
 --    the outcome comes from the real result.
 insert into public.survivor_picks (entry_id, matchweek_id, club_id, fixture_id, outcome, locked_at)
 select e.id, m.id, c.id, f.id,
@@ -120,39 +132,71 @@ join public.fixtures f on f.matchweek_id = m.id and c.id in (f.home_club_id, f.a
 on conflict (entry_id, matchweek_id) do update
   set club_id = excluded.club_id, fixture_id = excluded.fixture_id, outcome = excluded.outcome, locked_at = excluded.locked_at;
 
--- ── Points are Bad weeks: the fixture is found by its home and away clubs.
+`
+}-- ── Points are Bad weeks. The sheet sometimes writes a game the other way
+--    round, so the fixture is found by its two clubs in either order: first a
+--    finished game whose score agrees with the sheet, then (for a week with no
+--    result yet) one still to play, preferring the sheet's home/away order.
+create temp table imp_week_fixture on commit drop as
+select w.week, f.id as fixture_id, f.matchweek_id, f.status, f.kickoff,
+       (f.home_club_id = a.id) as reversed
+from imp_weeks w
+join public.seasons s on s.is_current
+join public.clubs h on h.code = w.home
+join public.clubs a on a.code = w.away
+join lateral (
+  select f.* from public.fixtures f
+  where ((f.home_club_id = h.id and f.away_club_id = a.id) or (f.home_club_id = a.id and f.away_club_id = h.id))
+    and f.matchweek_id in (select id from public.matchweeks where season_id = s.id)
+  order by
+    (f.status = 'FINISHED' and w.final_home is not null and
+      ((f.home_club_id = h.id and f.home_goals = w.final_home and f.away_goals = w.final_away) or
+       (f.home_club_id = a.id and f.home_goals = w.final_away and f.away_goals = w.final_home))) desc,
+    ((f.status = 'FINISHED') = (w.final_home is not null)) desc,
+    (f.home_club_id = h.id) desc,
+    f.kickoff
+  limit 1
+) f on true;
+
 insert into public.pab_weeks (season_id, week_number, matchweek_id, chooser_entry_id, fixture_id, status)
-select s.id, w.week, f.matchweek_id, pe.id, f.id,
+select s.id, w.week, wf.matchweek_id, pe.id, wf.fixture_id,
   case
     when w.home is null then 'void'
-    when f.status = 'FINISHED' then 'scored'
-    when now() >= f.kickoff then 'locked'
+    when wf.status = 'FINISHED' then 'scored'
+    when now() >= wf.kickoff then 'locked'
     else 'open'
   end
 from imp_weeks w
 join public.seasons s on s.is_current
 join public.players p on p.display_name = w.chooser
 join public.pab_entries pe on pe.player_id = p.id and pe.season_id = s.id
-left join public.clubs h on h.code = w.home
-left join public.clubs a on a.code = w.away
--- A home/away pairing happens once a season; take the earliest just in case.
-left join lateral (
-  select f.* from public.fixtures f
-  where f.home_club_id = h.id and f.away_club_id = a.id
-    and f.matchweek_id in (select id from public.matchweeks where season_id = s.id)
-  order by f.kickoff limit 1
-) f on true
+left join imp_week_fixture wf on wf.week = w.week
+${played}
 on conflict (season_id, week_number) do update
   set matchweek_id = excluded.matchweek_id, chooser_entry_id = excluded.chooser_entry_id,
       fixture_id = excluded.fixture_id, status = excluded.status;
 
+${
+  opts.pabOnly
+    ? `delete from public.pab_predictions pr using public.pab_weeks pw, public.seasons s, imp_weeks w
+where pr.week_id = pw.id and pw.season_id = s.id and s.is_current
+  and pw.week_number = w.week and w.final_home is not null;
+
+`
+    : ""
+}-- Predictions are written against the sheet's home/away; flip them when the
+-- real fixture is the other way round.
 insert into public.pab_predictions (week_id, entry_id, home_goals, away_goals)
-select pw.id, pe.id, ip.home, ip.away
+select pw.id, pe.id,
+  case when coalesce(wf.reversed, false) then ip.away else ip.home end,
+  case when coalesce(wf.reversed, false) then ip.home else ip.away end
 from imp_preds ip
 join public.seasons s on s.is_current
 join public.pab_weeks pw on pw.season_id = s.id and pw.week_number = ip.week
 join public.players p on p.display_name = ip.player
 join public.pab_entries pe on pe.player_id = p.id and pe.season_id = s.id
+left join imp_week_fixture wf on wf.week = ip.week
+${opts.pabOnly ? "join imp_weeks w on w.week = ip.week where w.final_home is not null" : ""}
 on conflict (week_id, entry_id) do update set home_goals = excluded.home_goals, away_goals = excluded.away_goals;
 
 -- ── Reconciliation report.
@@ -202,6 +246,19 @@ from imp_weeks w
 join public.seasons s on s.is_current
 left join public.pab_weeks pw on pw.season_id = s.id and pw.week_number = w.week
 where w.home is not null and pw.fixture_id is null;
+
+insert into imp_report
+select 'points are bad result',
+  'week ' || w.week || ' ' || w.home || ' v ' || w.away || ': sheet ' || w.final_home || '–' || w.final_away
+    || ', app ' || coalesce(case when wf.reversed then f.away_goals else f.home_goals end::text, '?') || '–'
+    || coalesce(case when wf.reversed then f.home_goals else f.away_goals end::text, '?')
+    || case when wf.reversed then ' (played at ' || w.away || ')' else '' end,
+  case when (case when wf.reversed then f.away_goals else f.home_goals end) = w.final_home
+        and (case when wf.reversed then f.home_goals else f.away_goals end) = w.final_away then 'ok' else 'MISMATCH' end
+from imp_weeks w
+join imp_week_fixture wf on wf.week = w.week
+join public.fixtures f on f.id = wf.fixture_id
+where w.final_home is not null;
 
 insert into imp_report
 select 'points are bad total', t.player || ': sheet ' || t.total || ', app ' || coalesce(st.total, 0),
