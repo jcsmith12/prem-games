@@ -10,9 +10,12 @@ import {
   MembershipButtons,
   PabWeekForm,
   PickForm,
+  NotifyToggle,
   RescoreButton,
   ResultRow,
+  TestMessageButton,
 } from "@/components/admin/forms";
+import { NOTIFY_KINDS } from "@/lib/notify/cards";
 
 export const metadata = { title: "Admin · Prem Games" };
 
@@ -75,12 +78,7 @@ async function Admin({ searchParams }: Pick<PageProps<"/admin">, "searchParams">
         {section === "pab" && <Pab data={data} />}
         {section === "picks" && <Picks data={data} />}
         {section === "players" && <Players data={data} />}
-        {section === "teams" && (
-          <Notice title="Teams">
-            Notifications to the Football chat arrive in the next update: message on/off switches, a
-            test button and the send log will live here.
-          </Notice>
-        )}
+        {section === "teams" && <Teams data={data} />}
         {section === "log" && <Log data={data} />}
       </div>
     </>
@@ -351,6 +349,89 @@ function Log({ data }: { data: AdminData }) {
                 <span className="flex-1">
                   <b>{l.action}</b> · {l.target}
                   {l.actor ? <span className="text-muted"> · {l.actor}</span> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+    </>
+  );
+}
+
+function Teams({ data }: { data: AdminData }) {
+  const t = data.teams;
+  const fmt = (iso: string) =>
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: PT,
+      weekday: "short",
+      hour: "numeric",
+      minute: "2-digit",
+    }).format(new Date(iso));
+  return (
+    <>
+      <H2>Teams · Football chat</H2>
+      <Card>
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <b>{t.connected ? "Workflow connected" : "Not connected yet"}</b>
+            <p className="text-muted text-xs">
+              {t.connected
+                ? "Posts as the Workflows bot. The link is stored as a secret in Vercel."
+                : "Add the workflow link to Vercel as TEAMS_WEBHOOK_URL, then redeploy."}
+            </p>
+          </div>
+          <span
+            className={`flex-none rounded-full px-2.5 py-1 text-xs font-bold ${t.connected ? "bg-accent text-bg" : "bg-surface-2 text-muted"}`}
+          >
+            {t.connected ? "Connected" : "Not set"}
+          </span>
+        </div>
+        <TestMessageButton disabled={!t.connected} />
+      </Card>
+      <H2>
+        <span className="mt-6 block">Messages</span>
+      </H2>
+      <Card className="py-1">
+        <ul>
+          {NOTIFY_KINDS.map((k) => (
+            <NotifyToggle
+              key={k.kind}
+              kind={k.kind}
+              label={k.label}
+              enabled={t.enabled[k.kind] ?? true}
+            />
+          ))}
+        </ul>
+      </Card>
+      <H2>
+        <span className="mt-6 block">Last sends</span>
+      </H2>
+      {t.sends.length === 0 ? (
+        <Notice title="Nothing sent yet">
+          Messages will show here with whether Teams accepted them.
+        </Notice>
+      ) : (
+        <Card className="py-1">
+          <ul>
+            {t.sends.map((r, i) => (
+              <li
+                key={i}
+                className="border-surface-2 flex items-center gap-3 border-b py-3 text-sm last:border-0"
+              >
+                <span className="text-muted w-24 flex-none text-xs">{fmt(r.at)}</span>
+                <span className="flex-1">{r.title}</span>
+                <span
+                  className={`flex-none rounded-full px-2 py-1 text-[11px] font-bold ${r.status === "sent" ? "bg-accent text-bg" : r.status === "failed" ? "text-bg bg-[#FF7A6B]" : "bg-surface-2 text-muted"}`}
+                  title={r.error ?? undefined}
+                >
+                  {r.status === "sent"
+                    ? r.attempts > 1
+                      ? "Sent after retry"
+                      : "Sent"
+                    : r.status === "failed"
+                      ? "Failed"
+                      : "Sending"}
                 </span>
               </li>
             ))}

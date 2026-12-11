@@ -398,4 +398,29 @@ describe.skipIf(!URL)("database security (RLS + lock triggers)", () => {
       });
     });
   });
+  describe("Teams notifications", () => {
+    it("records each message key once, so a second cron run can't double-post", async () => {
+      await db.query(
+        "insert into notifications_sent (key, kind, title) values ('open:mw15', 'open', 'MW15 is open')",
+      );
+      await expect(
+        db.query(
+          "insert into notifications_sent (key, kind, title) values ('open:mw15', 'open', 'again')",
+        ),
+      ).rejects.toThrow(/duplicate key/);
+    });
+
+    it("lets only the admin read the send log and settings", async () => {
+      await db.query("insert into notification_settings (kind, enabled) values ('lock', false)");
+      const count = (sql: string) => db.query(sql).then((r) => r.rows.length);
+      await asUser(db, JAMES, async () => {
+        expect(await count("select * from notifications_sent")).toBe(1);
+        expect(await count("select * from notification_settings")).toBe(1);
+      });
+      await asUser(db, KAI, async () => {
+        expect(await count("select * from notifications_sent")).toBe(0);
+        expect(await count("select * from notification_settings")).toBe(0);
+      });
+    });
+  });
 });

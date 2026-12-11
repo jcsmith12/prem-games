@@ -48,6 +48,11 @@ export interface AdminData {
   survivorPicks: { entryId: number; clubCode: string }[];
   predictions: { entryId: number; home: number; away: number }[];
   log: { at: string; action: string; target: string; actor: string | null }[];
+  teams: {
+    connected: boolean;
+    enabled: Record<string, boolean>;
+    sends: { at: string; title: string; status: string; attempts: number; error: string | null }[];
+  };
 }
 
 const FIXTURE_COLS =
@@ -107,6 +112,16 @@ export async function getAdminData(mwNumber?: number): Promise<AdminData | null>
       .order("id");
     return ((data ?? []) as unknown as FixtureDb[]).map(toFixture);
   };
+
+  const [settingsRes, sendsRes] = await Promise.all([
+    db.from("notification_settings").select("kind, enabled"),
+    db
+      .from("notifications_sent")
+      .select("created_at, title, status, attempts, error")
+      .order("created_at", { ascending: false })
+      .limit(20),
+  ]);
+  const settings = (settingsRes.data ?? []) as { kind: string; enabled: boolean }[];
 
   const [fixtures, currentFixtures, playersRes, survRes, pabRes, weekRes, logRes] =
     await Promise.all([
@@ -205,5 +220,12 @@ export async function getAdminData(mwNumber?: number): Promise<AdminData | null>
       target: string;
       actor: { display_name: string } | null;
     }[]).map((l) => ({ at: l.at, action: l.action, target: l.target, actor: l.actor?.display_name ?? null })),
+    teams: {
+      connected: Boolean(process.env.TEAMS_WEBHOOK_URL),
+      enabled: Object.fromEntries(settings.map((r) => [r.kind, r.enabled])),
+      sends: ((sendsRes.data ?? []) as { created_at: string; title: string; status: string; attempts: number; error: string | null }[]).map(
+        (r) => ({ at: r.created_at, title: r.title, status: r.status, attempts: r.attempts, error: r.error }),
+      ),
+    },
   };
 }

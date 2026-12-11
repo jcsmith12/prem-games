@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { getAdmin } from "@/lib/admin/guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { rescore } from "@/lib/sync/rescore";
+import { cards, NOTIFY_KINDS, type NotifyKind } from "@/lib/notify/cards";
+import { postOnce, siteUrl } from "@/lib/notify/run";
 
 export type AdminResult = { ok: true; message?: string } | { ok: false; message: string };
 
@@ -363,5 +365,33 @@ export async function setMembership(playerId: string, game: "survivor" | "pab", 
     if (error) throw new Error(error.message);
     await log("membership.remove", `${name} → ${label}`);
     return { ok: true, message: `${name} is out of ${label}.` };
+  });
+}
+
+// ── Teams notifications ─────────────────────────────────────────────────
+
+export async function setNotifyEnabled(kind: NotifyKind, enabled: boolean) {
+  if (!NOTIFY_KINDS.some((k) => k.kind === kind))
+    return { ok: false, message: "Unknown message type." } as const;
+  return asAdmin(async (db, log) => {
+    const { error } = await db.from("notification_settings").upsert({ kind, enabled });
+    if (error) throw new Error(error.message);
+    await log(
+      "teams.toggle",
+      `${NOTIFY_KINDS.find((k) => k.kind === kind)!.label} ${enabled ? "on" : "off"}`,
+    );
+    return { ok: true };
+  });
+}
+
+export async function sendTestMessage() {
+  return asAdmin(async (db, log) => {
+    const webhook = process.env.TEAMS_WEBHOOK_URL;
+    if (!webhook) return { ok: false, message: "Add TEAMS_WEBHOOK_URL in Vercel first." };
+    const r = await postOnce(db, webhook, "test", `test:${Date.now()}`, cards.test(siteUrl()));
+    await log("teams.test", r === "sent" ? "Test message sent" : "Test message failed");
+    return r === "sent"
+      ? { ok: true, message: "Sent. Check the Football chat." }
+      : { ok: false, message: "Teams didn't accept it. Check the workflow link in Vercel." };
   });
 }

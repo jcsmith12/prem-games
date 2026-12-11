@@ -7,6 +7,8 @@ import {
   enterPrediction,
   enterSurvivorPick,
   rescoreNow,
+  sendTestMessage,
+  setNotifyEnabled,
   setChooser,
   setMembership,
   setPabFixture,
@@ -14,6 +16,7 @@ import {
   setWeekVoid,
   type AdminResult,
 } from "@/app/(games)/admin/actions";
+import type { NotifyKind } from "@/lib/notify/cards";
 
 const btn =
   "rounded-btn min-h-11 px-4 text-sm font-bold disabled:opacity-50 disabled:cursor-default";
@@ -503,5 +506,47 @@ export function AddPlayerForm() {
       </button>
       {note}
     </form>
+  );
+}
+
+// ── Teams ────────────────────────────────────────────────────────────────
+
+export function NotifyToggle(props: { kind: NotifyKind; label: string; enabled: boolean }) {
+  const { pending, run, note } = useAction();
+  return (
+    <li className="border-surface-2 border-b py-3 last:border-0">
+      <div className="flex items-center gap-3">
+        <span className="flex-1 text-sm font-semibold">{props.label}</span>
+        <button
+          role="switch"
+          aria-checked={props.enabled}
+          aria-label={props.label}
+          disabled={pending}
+          onClick={() => run(() => setNotifyEnabled(props.kind, !props.enabled))}
+          className={`relative h-7 w-12 flex-none rounded-full ${props.enabled ? "bg-accent" : "bg-line"}`}
+        >
+          <span
+            className={`absolute top-[3px] size-[22px] rounded-full ${props.enabled ? "bg-bg left-[23px]" : "bg-muted left-[3px]"}`}
+          />
+        </button>
+      </div>
+      {note}
+    </li>
+  );
+}
+
+export function TestMessageButton({ disabled }: { disabled: boolean }) {
+  const { pending, run, note } = useAction();
+  return (
+    <div className="mt-3">
+      <button
+        className={`${ghost} w-full`}
+        disabled={disabled || pending}
+        onClick={() => run(sendTestMessage)}
+      >
+        {pending ? "Sending…" : "Send test message"}
+      </button>
+      {note}
+    </div>
   );
 }
