@@ -91,17 +91,15 @@ export async function savePrediction(
     .maybeSingle();
   if (!entry) return { ok: false, message: "You're not in Points are Bad this season." };
 
-  const { error } = await db
-    .from("pab_predictions")
-    .upsert(
-      {
-        week_id: weekId,
-        entry_id: (entry as { id: number }).id,
-        home_goals: home,
-        away_goals: away,
-      },
-      { onConflict: "week_id,entry_id" },
-    );
+  const { error } = await db.from("pab_predictions").upsert(
+    {
+      week_id: weekId,
+      entry_id: (entry as { id: number }).id,
+      home_goals: home,
+      away_goals: away,
+    },
+    { onConflict: "week_id,entry_id" },
+  );
   if (error) return { ok: false, message: friendly(error.message) };
   revalidatePath("/points");
   return { ok: true };
