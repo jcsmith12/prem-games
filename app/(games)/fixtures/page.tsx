@@ -9,6 +9,7 @@ import { getPabWeeks } from "@/lib/data/pab";
 import type { ClubCode } from "@/lib/clubs";
 import { dayKey, formatDay, formatKickoff, LEAGUE_ZONES, type LeagueZone } from "@/lib/time";
 import { ClubDot, Pill, SectionTitle } from "@/components/ui";
+import { LiveRefresh } from "@/components/live-refresh";
 
 interface Row {
   key: string;
@@ -107,8 +108,10 @@ async function Fixtures({ searchParams }: Pick<PageProps<"/fixtures">, "searchPa
     days.get(key)!.games.push(f);
   }
 
+  const anyLive = rows.some((r) => LIVE.has(r.status));
   return (
     <>
+      {anyLive && <LiveRefresh />}
       <div className="flex items-end justify-between">
         <div>
           <SectionTitle>{title}</SectionTitle>
@@ -151,7 +154,9 @@ async function Fixtures({ searchParams }: Pick<PageProps<"/fixtures">, "searchPa
                   {f.status === "FINISHED" ? (
                     <div className="font-display text-xl font-bold">FT</div>
                   ) : LIVE.has(f.status) ? (
-                    <div className="font-display text-accent text-xl font-bold">Live</div>
+                    <div className="font-display text-accent text-xl font-bold">
+                      {f.status === "PAUSED" ? "HT" : "Live"}
+                    </div>
                   ) : f.status === "POSTPONED" ? (
                     <div className="font-display text-muted text-base font-bold">P–P</div>
                   ) : (
@@ -195,7 +200,7 @@ async function Fixtures({ searchParams }: Pick<PageProps<"/fixtures">, "searchPa
       <p className="text-muted mt-6 text-xs">
         Kickoffs can move for TV.{" "}
         {live
-          ? "Scores update every 15 minutes on match days."
+          ? "Scores update every few minutes while games are on."
           : "Sample data: sign in to see live fixtures."}
       </p>
     </>

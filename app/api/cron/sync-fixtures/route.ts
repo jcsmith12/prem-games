@@ -9,7 +9,7 @@ export const maxDuration = 300;
 
 /**
  * Called by Supabase pg_cron (see supabase/migrations/*_cron.sql):
- *   every 15 min  → ?scope=auto  (polls the matchweek in play, if any)
+ *   every 5 min   → ?scope=auto  (polls the matchweek in play, if any)
  *   daily 03:00   → ?scope=full  (whole season: reschedules, postponements)
  * Authorised by a bearer secret that lives in Supabase Vault, so nobody has to
  * copy it around. CRON_SECRET in the env is accepted too, for manual runs.

@@ -30,6 +30,7 @@ export interface MatchweekRow {
 }
 
 const NOT_PLAYED = new Set(["POSTPONED", "CANCELLED", "SUSPENDED"]);
+const LIVE = new Set(["IN_PLAY", "PAUSED"]);
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 
@@ -71,7 +72,8 @@ export function planFixtures(
       );
       continue;
     }
-    const finished = m.status === "FINISHED";
+    // Live games carry the score so far; it only counts once FINISHED.
+    const scored = m.status === "FINISHED" || LIVE.has(m.status);
     const write: FixtureWrite = {
       api_match_id: m.id,
       matchweek_id: mw,
@@ -79,8 +81,8 @@ export function planFixtures(
       away_club_id: away,
       kickoff: new Date(m.utcDate).toISOString(),
       status: m.status,
-      home_goals: finished ? m.score.fullTime.home : null,
-      away_goals: finished ? m.score.fullTime.away : null,
+      home_goals: scored ? m.score.fullTime.home : null,
+      away_goals: scored ? m.score.fullTime.away : null,
     };
     const cur = byApiId.get(m.id);
     if (cur?.result_overridden) {

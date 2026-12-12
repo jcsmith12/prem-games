@@ -35,7 +35,7 @@ begin
   if site_url !~ '^https://' then
     raise exception 'site_url must start with https://';
   end if;
-  perform cron.schedule('sync-fixtures-auto', '*/15 * * * *', format(call, 'auto'));
+  perform cron.schedule('sync-fixtures-auto', '*/5 * * * *', format(call, 'auto'));
   perform cron.schedule('sync-fixtures-full', '0 3 * * *', format(call, 'full'));
 end $$;
 revoke execute on function public.schedule_sync(text) from public, anon, authenticated;
