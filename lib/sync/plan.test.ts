@@ -86,6 +86,24 @@ describe("MW15 sync", () => {
     expect(plan.writes[0]).toMatchObject({ status: "FINISHED", home_goals: 0, away_goals: 2 });
   });
 
+  it("carries the live score while a game is in play, without scoring it", () => {
+    const live = matches.map((m) =>
+      m.id === matches[8].id
+        ? { ...m, status: "IN_PLAY" as const, score: { fullTime: { home: 1, away: 0 } } }
+        : m,
+    );
+    const plan = planFixtures(live, rows, ctx);
+    expect(plan.writes).toHaveLength(1);
+    expect(plan.writes[0]).toMatchObject({ status: "IN_PLAY", home_goals: 1, away_goals: 0 });
+    const fixture = { ...rows[8], ...plan.writes[0], id: rows[8].id };
+    expect(
+      planSurvivorOutcomes(
+        [{ id: 1, club_id: fixture.home_club_id, fixture_id: fixture.id, outcome: null }],
+        new Map([[fixture.id, fixture]]),
+      ),
+    ).toEqual([]);
+  });
+
   it("never overwrites an admin-overridden result", () => {
     const overridden = rows.map((f, i) =>
       i === 0 ? { ...f, result_overridden: true, home_goals: 9 } : f,

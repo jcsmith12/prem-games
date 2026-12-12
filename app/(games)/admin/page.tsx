@@ -120,8 +120,8 @@ function Results({ data }: { data: AdminData }) {
         </div>
       </div>
       <p className="text-muted mb-3 text-xs">
-        Scores come from the data feed every 15 minutes. Override one only if the feed is wrong; it
-        sticks until you hand it back to the feed.
+        Scores come from the data feed every 5 minutes on match days. Override one only if the feed
+        is wrong; it sticks until you hand it back to the feed.
       </p>
       <Card className="py-1">
         <ul>

@@ -58,7 +58,7 @@ Without Supabase env vars the app runs in a read-only **demo mode** on sample da
 
 `/api/cron/sync-fixtures` pulls fixtures and final scores from football-data.org (free tier), upserts them by match id, then scores: Survivor picks become win / draw / loss (void if postponed), Points are Bad weeks lock at kickoff and become `scored` at full time, and the next Points are Bad week is created with its chooser from the rotation. Results an admin has overridden are never overwritten. Every step is idempotent.
 
-It runs from **Supabase pg_cron** (Vercel's free plan only allows daily crons): every 15 minutes with `scope=auto` (polls the API only while a matchweek is in play) and daily at 03:00 UTC with `scope=full`. The bearer secret is generated inside Supabase Vault by `supabase/migrations/*_cron.sql`, so nobody copies it. After the first deploy, run once in the SQL editor:
+It runs from **Supabase pg_cron** (Vercel's free plan only allows daily crons): every 5 minutes with `scope=auto` (polls the API only while a matchweek is in play) and daily at 03:00 UTC with `scope=full`. The bearer secret is generated inside Supabase Vault by `supabase/migrations/*_cron.sql`, so nobody copies it. After the first deploy, run once in the SQL editor:
 
 ```sql
 select public.schedule_sync('https://<your-app>.vercel.app');

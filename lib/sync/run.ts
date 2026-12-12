@@ -39,7 +39,7 @@ function must<T>(res: { data: T | null; error: { message: string } | null }, wha
 
 /**
  * One sync pass. "full" refreshes the whole season (daily); "auto" polls the
- * matchweek in play, if any, and otherwise only updates statuses (every 15 min).
+ * matchweek in play, if any, and otherwise only updates statuses (every 5 min).
  * Idempotent: a second run with the same API data writes nothing.
  */
 export async function runSync(
