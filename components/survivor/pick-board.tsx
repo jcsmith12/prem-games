@@ -14,6 +14,8 @@ export interface BoardFixture {
   id: number;
   day: string;
   time: string;
+  /** The game has kicked off: neither club can be picked any more. */
+  started: boolean;
   home: BoardClub;
   away: BoardClub;
 }
@@ -23,13 +25,11 @@ export function PickBoard({
   matchweekNumber,
   fixtures,
   initialClubId,
-  locked,
 }: {
   matchweekId: number;
   matchweekNumber: number;
   fixtures: BoardFixture[];
   initialClubId: number | null;
-  locked: boolean;
 }) {
   const [saved, setSaved] = useState<number | null>(initialClubId);
   const [sel, setSel] = useState<number | null>(initialClubId);
@@ -48,6 +48,11 @@ export function PickBoard({
   const me = fx && (fx.home.id === sel ? fx.home : fx.away);
   const opp = fx && (fx.home.id === sel ? fx.away : fx.home);
   const isSaved = sel !== null && sel === saved;
+  // Each pick locks at its own game's kickoff: once your saved club's game
+  // starts the pick is fixed; until then you can switch to any game not started.
+  const savedGame = fixtures.find((f) => f.home.id === saved || f.away.id === saved);
+  const allStarted = fixtures.length > 0 && fixtures.every((f) => f.started);
+  const locked = Boolean(savedGame?.started) || allStarted;
 
   const lockIn = () => {
     if (sel === null) return;
@@ -59,19 +64,27 @@ export function PickBoard({
     });
   };
 
-  const club = (c: BoardClub) => {
+  const club = (c: BoardClub, started: boolean) => {
     const on = sel === c.id;
     const cls = on
       ? "border-accent bg-accent text-bg"
       : c.used
         ? "border-dashed border-line text-faint"
-        : "border-line bg-surface text-text";
+        : started
+          ? "border-line bg-surface text-faint"
+          : "border-line bg-surface text-text";
     return (
       <button
         type="button"
-        disabled={c.used || locked}
+        disabled={c.used || started || locked}
         aria-pressed={on}
-        aria-label={c.used ? `${c.name}, already ticked off` : c.name}
+        aria-label={
+          c.used
+            ? `${c.name}, already ticked off`
+            : started
+              ? `${c.name}, game has started`
+              : c.name
+        }
         onClick={() => {
           setSel(c.id);
           setError(null);
@@ -108,11 +121,13 @@ export function PickBoard({
           <div className="flex flex-col gap-2.5">
             {d.games.map((f) => (
               <div key={f.id}>
-                <div className="text-muted mb-1 ml-0.5 text-xs">{f.time} PT</div>
+                <div className="text-muted mb-1 ml-0.5 text-xs">
+                  {f.time} PT{f.started ? " · Started" : ""}
+                </div>
                 <div className="grid grid-cols-[minmax(0,1fr)_28px_minmax(0,1fr)] items-center gap-1.5">
-                  {club(f.home)}
+                  {club(f.home, f.started)}
                   <div className="text-faint text-center text-[11px] font-bold">v</div>
-                  {club(f.away)}
+                  {club(f.away, f.started)}
                 </div>
               </div>
             ))}
@@ -128,7 +143,7 @@ export function PickBoard({
                 (locked
                   ? `Locked for MW${matchweekNumber}`
                   : isSaved
-                    ? `Locked in for MW${matchweekNumber} · you can still change it`
+                    ? `Locked in for MW${matchweekNumber} · you can change it until ${savedGame?.time ?? "kickoff"} PT`
                     : sel
                       ? "Your pick"
                       : "No pick yet")}

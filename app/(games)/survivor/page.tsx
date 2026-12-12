@@ -52,7 +52,10 @@ async function Survivor() {
   const myPicks = picks.filter((p) => p.entryId === entryId);
   const tickedIds = new Set(myPicks.filter((p) => p.outcome === "win").map((p) => p.clubId));
   const current = myPicks.find((p) => p.matchweekId === mw.id) ?? null;
-  const locked = hasKickedOff(mw.firstKickoff);
+  const anyStarted = hasKickedOff(mw.firstKickoff);
+  // Each Survivor pick locks at its own club's kickoff.
+  const startedIds = new Set(fixtures.filter((f) => hasKickedOff(f.kickoff)).map((f) => f.id));
+  const lastKickoff = fixtures.at(-1)?.kickoff ?? null;
   const myRow = standings.find((s) => s.entryId === entryId);
   const clubsLeft = myRow?.clubsLeft ?? 20 - tickedIds.size;
   const rank = myRow?.rank ?? standings.length;
@@ -65,15 +68,18 @@ async function Survivor() {
     id: f.id,
     day: formatDay(new Date(f.kickoff), PT),
     time: formatKickoff(new Date(f.kickoff), PT),
+    started: startedIds.has(f.id),
     home: { id: f.home.id, name: f.home.name, color: f.home.color, used: tickedIds.has(f.home.id) },
     away: { id: f.away.id, name: f.away.name, color: f.away.color, used: tickedIds.has(f.away.id) },
   }));
 
-  const lockLabel = mw.firstKickoff
-    ? `${locked ? "Locked" : "Locks"} ${new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: PT }).format(new Date(mw.firstKickoff))} ${formatKickoff(new Date(mw.firstKickoff), PT)} PT`
-    : "";
+  const myGame = current ? fixtures.find((f) => f.id === current.fixtureId) : undefined;
+  const lockAt = myGame?.kickoff ?? (anyStarted ? lastKickoff : null);
+  const lockLabel = lockAt
+    ? `${hasKickedOff(lockAt) ? "Locked" : "Locks"} ${new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone: PT }).format(new Date(lockAt))} ${formatKickoff(new Date(lockAt), PT)} PT`
+    : "Locks at your club's kickoff";
 
-  // Other players' picks this matchweek are visible once it locks.
+  // Other players' picks show one game at a time, once that game kicks off (RLS).
   const pickThisWeek = new Map(
     picks.filter((p) => p.matchweekId === mw.id).map((p) => [p.entryId, p]),
   );
@@ -124,7 +130,6 @@ async function Survivor() {
         matchweekNumber={mw.number}
         fixtures={board}
         initialClubId={current?.clubId ?? null}
-        locked={locked}
       />
 
       <div className="mt-7 mb-2.5">
@@ -153,7 +158,7 @@ async function Survivor() {
                     style={{ width: `${(s.ticked / 20) * 100}%` }}
                   />
                 </div>
-                {locked && p ? (
+                {p && (p.entryId === entryId || startedIds.has(p.fixtureId)) ? (
                   <div className="text-muted mt-1 truncate text-[11px]">
                     MW{mw.number}: {clubName.get(p.clubId)}
                   </div>
@@ -166,8 +171,8 @@ async function Survivor() {
       </div>
       <p className="text-muted mt-2.5 text-xs leading-relaxed">
         Fewest clubs left wins. A club is ticked off once it wins for you; after a draw or loss you
-        can pick it again.
-        {locked ? "" : " Everyone's picks show here once the matchweek locks."}
+        can pick it again. Each pick locks when that club&apos;s game kicks off, and everyone&apos;s
+        picks show here as their games start.
       </p>
     </>
   );

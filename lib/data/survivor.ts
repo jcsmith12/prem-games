@@ -33,7 +33,7 @@ export const getMySurvivorEntry = cache(async (playerId: string) => {
   return (data as { id: number } | null)?.id ?? null;
 });
 
-/** Picks visible to the caller: their own, plus everyone's once locked (RLS). */
+/** Picks visible to the caller: their own, plus others' once that pick's game kicks off (RLS). */
 export const getSurvivorPicks = cache(async (): Promise<(SurvivorPick & { entryId: number })[]> => {
   const db = await createClient();
   const { data } = await db.from("survivor_picks").select("id, entry_id, matchweek_id, club_id, fixture_id, outcome");
