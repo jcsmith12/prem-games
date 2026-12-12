@@ -218,11 +218,12 @@ export async function runSync(
     );
     report.picksScored++;
   }
-  const lockedMw = new Set(
-    matchweeks.filter((m) => m.status === "locked" || m.status === "complete").map((m) => m.id),
-  );
+  // Each pick locks at its own game's kickoff (Q4).
   const toLock = picks
-    .filter((p) => p.locked_at == null && lockedMw.has(p.matchweek_id))
+    .filter((p) => {
+      const ko = fixtureById.get(p.fixture_id)?.kickoff;
+      return p.locked_at == null && ko != null && now.getTime() >= Date.parse(ko);
+    })
     .map((p) => p.id);
   if (toLock.length) {
     must(

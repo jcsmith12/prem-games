@@ -132,7 +132,7 @@ audit_log          id pk, actor_player_id, action text, target text, before json
 
 **Lock rules (defaults; see Q4):**
 
-- Survivor pick locks at the **first kickoff of the matchweek** (this is what the design says: "Locks Sat 7:00am PT").
+- Survivor pick locks at **its own club's kickoff** (Q4, decided 2026-12-12). Until a club's game starts you can pick it or switch to it; once your picked club's game starts, the pick is fixed. Others' picks are revealed game by game at kickoff.
 - PaB predictions lock at **the chosen fixture's kickoff**.
 - The PaB chooser must choose before a deadline (default: 24 h before the matchweek's first kickoff); if they miss it, the admin chooses.
 
@@ -345,7 +345,7 @@ WP1 Scaffold ─┬─> WP2 Schema+RLS ─┬─> WP3 Data sync ─┐
 **Still open (build with the default; don't block on these):**
 
 - **Q3** When a PaB week is void, does the rotation move on to the next person, or does the same chooser go again? Default: **moves on** (the sheet's rotation continued through weeks 10 and 12).
-- **Q4** Survivor lock: first kickoff of the matchweek (current design), or each club's own kickoff? Default: **first kickoff of the matchweek**.
+- **Q4** Survivor lock. **Decided 2026-12-12: each club's own kickoff** (not the matchweek's first kickoff).
 - **Q5** Tie-breaks at season end, for both games. Default: shared position.
 - **Q6** Survivor pick on a postponed match: re-pick or lost week? Default: **re-pick if fixtures remain**.
 - **Q8** Can people join mid-season, and if so with what starting score?

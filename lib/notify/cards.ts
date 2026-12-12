@@ -69,7 +69,7 @@ const list = (names: readonly string[]) =>
 export const cards = {
   open: (mw: number, firstKickoff: string, url: string): Card => ({
     title: `Matchweek ${mw} is open`,
-    text: `First kickoff ${firstKickoff} PT. Survivor picks lock then.`,
+    text: `First kickoff ${firstKickoff} PT. Each Survivor pick locks when that club's game kicks off.`,
     button: { title: "Make your picks", url: `${url}/survivor` },
   }),
 
@@ -86,7 +86,10 @@ export const cards = {
   }),
 
   lock: (game: "survivor" | "pab", missing: readonly string[], url: string): Card => ({
-    title: `${game === "survivor" ? "Survivor" : "Points are Bad"} locks in 2 hours`,
+    title:
+      game === "survivor"
+        ? "Survivor: first games kick off in 2 hours"
+        : "Points are Bad locks in 2 hours",
     text: `Still to ${game === "survivor" ? "pick" : "predict"}: ${list(missing)}.`,
     button: {
       title: game === "survivor" ? "Make your pick" : "Predict the score",

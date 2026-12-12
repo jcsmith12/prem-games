@@ -209,7 +209,7 @@ describe.skipIf(!URL)("database security (RLS + lock triggers)", () => {
       });
     });
 
-    it("can't pick after the matchweek locks", async () => {
+    it("can't change a pick once its game has kicked off", async () => {
       await asUser(db, JAMES, async () => {
         await fails(
           () =>
@@ -267,6 +267,104 @@ describe.skipIf(!URL)("database security (RLS + lock triggers)", () => {
         );
         expect(r.outcome).toBeNull();
       });
+    });
+
+    it("locks per club: other games stay pickable after the first kickoff", async () => {
+      // Arsenal v Bournemouth has kicked off; Palace v United hasn't.
+      await db.query("update fixtures set kickoff = now() - interval '1 hour' where id = $1", [
+        id.arsBou,
+      ]);
+      try {
+        await asUser(db, JAMES, async () => {
+          await fails(() => pick(id.sJames, id.mw15, "ARS", id.arsBou), /locked/);
+          await pick(id.sJames, id.mw15, "CRY", id.creMun);
+          const r = await db.query(
+            "update survivor_picks set club_id = (select id from clubs where code='MUN') where entry_id = $1 and matchweek_id = $2",
+            [id.sJames, id.mw15],
+          );
+          expect(r.rowCount).toBe(1);
+          // Switching onto a game that has started is blocked.
+          await fails(
+            () =>
+              db.query(
+                "update survivor_picks set club_id = (select id from clubs where code='BOU'), fixture_id = $3 where entry_id = $1 and matchweek_id = $2",
+                [id.sJames, id.mw15, id.arsBou],
+              ),
+            /locked/,
+          );
+        });
+        // Once your own club's game starts, you can't switch away from it.
+        await db.query(
+          `insert into survivor_picks (entry_id, matchweek_id, club_id, fixture_id)
+           values ($1, $2, (select id from clubs where code='CRY'), $3)`,
+          [id.sJames, id.mw15, id.creMun],
+        );
+        await db.query("update fixtures set kickoff = now() - interval '1 hour' where id = $1", [
+          id.creMun,
+        ]);
+        await asUser(db, JAMES, async () => {
+          await fails(
+            () =>
+              db.query("delete from survivor_picks where entry_id = $1 and matchweek_id = $2", [
+                id.sJames,
+                id.mw15,
+              ]),
+            /locked/,
+          );
+        });
+      } finally {
+        await db.query("delete from survivor_picks where entry_id = $1 and matchweek_id = $2", [
+          id.sJames,
+          id.mw15,
+        ]);
+        await db.query("update fixtures set kickoff = now() + interval '1 day' where id = $1", [
+          id.arsBou,
+        ]);
+        await db.query(
+          "update fixtures set kickoff = now() + interval '1 day 5 hours' where id = $1",
+          [id.creMun],
+        );
+      }
+    });
+
+    it("others' picks are revealed one game at a time, at kickoff", async () => {
+      await db.query(
+        `insert into survivor_picks (entry_id, matchweek_id, club_id, fixture_id)
+         values ($1, $2, (select id from clubs where code='CRY'), $3)`,
+        [id.sKai, id.mw15, id.creMun],
+      );
+      try {
+        const kaiWeeks = () =>
+          asUser(db, JAMES, async () =>
+            (
+              await db.query("select matchweek_id from survivor_picks where entry_id = $1", [
+                id.sKai,
+              ])
+            ).rows.map((r) => Number(r.matchweek_id)),
+          );
+        // Another game in MW15 starting doesn't reveal Kai's Palace pick.
+        await db.query("update fixtures set kickoff = now() - interval '1 hour' where id = $1", [
+          id.arsBou,
+        ]);
+        expect(await kaiWeeks()).toEqual([id.mw14]);
+        // Palace kicking off does.
+        await db.query("update fixtures set kickoff = now() - interval '1 hour' where id = $1", [
+          id.creMun,
+        ]);
+        expect((await kaiWeeks()).sort()).toEqual([id.mw14, id.mw15].sort());
+      } finally {
+        await db.query("delete from survivor_picks where entry_id = $1 and matchweek_id = $2", [
+          id.sKai,
+          id.mw15,
+        ]);
+        await db.query("update fixtures set kickoff = now() + interval '1 day' where id = $1", [
+          id.arsBou,
+        ]);
+        await db.query(
+          "update fixtures set kickoff = now() + interval '1 day 5 hours' where id = $1",
+          [id.creMun],
+        );
+      }
     });
 
     it("others' picks are hidden until the lock, then visible", async () => {
