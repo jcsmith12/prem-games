@@ -17,16 +17,25 @@ export type Session =
 
 /**
  * Who is looking at this request. Joining is automatic: the first time a
- * signed-in user's email matches a row in `players`, claim_player() links it.
+ * signed-in user's email matches a row in `players`, claim_player() links it
+ * (sign-in also claims, so page data can load alongside this check).
+ *
+ * Speed: getClaims() checks the token's signature locally (no trip to the
+ * Auth server when the project uses asymmetric signing keys), and runs at
+ * the same time as claim_player(), which the database authorises itself
+ * from the same token. One database round trip instead of two.
  */
 export const getSession = cache(async (): Promise<Session> => {
   if (!supabaseConfigured()) return { kind: "demo" };
   const supabase = await createClient();
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) return { kind: "signed-out" };
+  const [{ data: claimsData }, { data: player, error }] = await Promise.all([
+    supabase.auth.getClaims(),
+    supabase.rpc("claim_player"),
+  ]);
+  const claims = claimsData?.claims;
+  if (!claims) return { kind: "signed-out" };
 
-  const { data: player, error } = await supabase.rpc("claim_player");
-  if (error || !player) return { kind: "not-member", email: data.user.email ?? null };
+  if (error || !player) return { kind: "not-member", email: claims.email ?? null };
   const p = player as { id: string; display_name: string; is_admin: boolean };
   return { kind: "member", player: { id: p.id, displayName: p.display_name, isAdmin: p.is_admin } };
 });

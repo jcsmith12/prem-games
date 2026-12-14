@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { getSession } from "@/lib/auth";
-import { getFixtureById, getFixtures, hasKickedOff } from "@/lib/data/league";
+import { getFixtureById, getFixtures, hasKickedOff, type Fixture } from "@/lib/data/league";
 import {
   getPabEntries,
   getPabStandings,
@@ -8,6 +8,7 @@ import {
   getPredictions,
   getSubmitted,
   getWeekPoints,
+  type PabPrediction,
 } from "@/lib/data/pab";
 import { formatKickoff, LEAGUE_ZONES } from "@/lib/time";
 import { ComingSoon, SectionTitle } from "@/components/ui";
@@ -30,6 +31,8 @@ export default function PointsPage() {
 }
 
 async function Points() {
+  // League data loads alongside the sign-in check (see Survivor).
+  const data = Promise.all([getPabEntries(), getPabWeeks(), getPabStandings()]);
   const session = await getSession();
   if (session.kind !== "member") {
     return (
@@ -39,11 +42,7 @@ async function Points() {
     );
   }
   const me = session.player;
-  const [entries, weeks, standings] = await Promise.all([
-    getPabEntries(),
-    getPabWeeks(),
-    getPabStandings(),
-  ]);
+  const [entries, weeks, standings] = await data;
   const mine = entries.find((e) => e.playerId === me.id);
   if (!mine) {
     return (
@@ -62,6 +61,22 @@ async function Points() {
     ? `Week ${current.weekNumber} · ${youChoose ? "Your pick" : `${current.chooserName}'s pick`}`
     : "";
 
+  // Everything this week's card and last week's card need, in one go.
+  const choosing = current?.status === "awaiting_choice";
+  const live = current && !choosing ? current : null;
+  const lastId = last?.fixtureId ? last.id : null;
+  const [choices, fx, preds, submitted, lastFx, lastPreds, pts] = await Promise.all([
+    choosing && youChoose && current.matchweekId
+      ? getFixtures(current.matchweekId)
+      : ([] as Fixture[]),
+    live?.fixtureId ? getFixtureById(live.fixtureId) : null,
+    live ? getPredictions(live.id) : ([] as PabPrediction[]),
+    live ? getSubmitted(live.id) : ([] as number[]),
+    last?.fixtureId ? getFixtureById(last.fixtureId) : null,
+    lastId !== null ? getPredictions(lastId) : ([] as PabPrediction[]),
+    lastId !== null ? getWeekPoints(lastId, mine.id) : null,
+  ]);
+
   let card: React.ReactNode;
   if (!current) {
     card = (
@@ -71,9 +86,7 @@ async function Points() {
     );
   } else if (current.status === "awaiting_choice") {
     if (youChoose && current.matchweekId) {
-      const fixtures = (await getFixtures(current.matchweekId)).filter(
-        (f) => !hasKickedOff(f.kickoff),
-      );
+      const fixtures = choices.filter((f) => !hasKickedOff(f.kickoff));
       card = (
         <ChooseFixture
           weekId={current.id}
@@ -94,7 +107,6 @@ async function Points() {
       );
     }
   } else {
-    const fx = current.fixtureId ? await getFixtureById(current.fixtureId) : null;
     if (!fx) {
       card = (
         <Notice title="Game not found">
@@ -102,10 +114,6 @@ async function Points() {
         </Notice>
       );
     } else {
-      const [preds, submitted] = await Promise.all([
-        getPredictions(current.id),
-        getSubmitted(current.id),
-      ]);
       const kicked = hasKickedOff(fx.kickoff);
       const myPred = preds.find((p) => p.entryId === mine.id) ?? null;
       const chips = entries.map((e) => {
@@ -134,13 +142,9 @@ async function Points() {
   }
 
   let lastCard: React.ReactNode = null;
-  if (last?.fixtureId) {
-    const [fx, preds, pts] = await Promise.all([
-      getFixtureById(last.fixtureId),
-      getPredictions(last.id),
-      getWeekPoints(last.id, mine.id),
-    ]);
-    const p = preds.find((x) => x.entryId === mine.id);
+  if (last) {
+    const p = lastPreds.find((x) => x.entryId === mine.id);
+    const fx = lastFx;
     if (fx && fx.homeGoals != null && fx.awayGoals != null) {
       lastCard = (
         <section className="border-line bg-surface mt-6 flex items-center justify-between rounded-2xl border px-[18px] py-4">

@@ -20,19 +20,6 @@ export interface SurvivorRow {
   rank: number;
 }
 
-export const getMySurvivorEntry = cache(async (playerId: string) => {
-  const season = await getSeason();
-  if (!season) return null;
-  const db = await createClient();
-  const { data } = await db
-    .from("survivor_entries")
-    .select("id")
-    .eq("season_id", season.id)
-    .eq("player_id", playerId)
-    .maybeSingle();
-  return (data as { id: number } | null)?.id ?? null;
-});
-
 /** Picks visible to the caller: their own, plus others' once that pick's game kicks off (RLS). */
 export const getSurvivorPicks = cache(async (): Promise<(SurvivorPick & { entryId: number })[]> => {
   const db = await createClient();

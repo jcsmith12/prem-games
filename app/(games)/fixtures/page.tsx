@@ -1,15 +1,15 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { CLUBS } from "@/lib/clubs";
 import { MW15_FIXTURES } from "@/lib/sample/mw15";
 import { getSession } from "@/lib/auth";
 import { getCurrentMatchweek, getFixtures } from "@/lib/data/league";
-import { getMySurvivorEntry, getSurvivorPicks } from "@/lib/data/survivor";
+import { getSurvivorPicks, getSurvivorStandings } from "@/lib/data/survivor";
 import { getPabWeeks } from "@/lib/data/pab";
 import type { ClubCode } from "@/lib/clubs";
 import { dayKey, formatDay, formatKickoff, LEAGUE_ZONES, type LeagueZone } from "@/lib/time";
 import { ClubDot, Pill, SectionTitle } from "@/components/ui";
 import { LiveRefresh } from "@/components/live-refresh";
+import { ZoneSwitch, type ZoneView } from "@/components/zone-switch";
 
 interface Row {
   key: string;
@@ -25,6 +25,15 @@ interface Row {
 const LIVE = new Set(["IN_PLAY", "PAUSED"]);
 
 async function loadRows(): Promise<{ title: string; rows: Row[]; live: boolean }> {
+  // League data loads alongside the sign-in check (see Survivor).
+  const mwP = getCurrentMatchweek();
+  const data = Promise.all([
+    mwP,
+    mwP.then((m) => (m ? getFixtures(m.id) : [])),
+    getSurvivorStandings(),
+    getSurvivorPicks(),
+    getPabWeeks(),
+  ]);
   const session = await getSession();
   if (session.kind !== "member") {
     return {
@@ -42,14 +51,9 @@ async function loadRows(): Promise<{ title: string; rows: Row[]; live: boolean }
       })),
     };
   }
-  const mw = await getCurrentMatchweek();
+  const [mw, fixtures, standings, picks, weeks] = await data;
   if (!mw) return { title: "Fixtures", rows: [], live: true };
-  const [fixtures, entryId, picks, weeks] = await Promise.all([
-    getFixtures(mw.id),
-    getMySurvivorEntry(session.player.id),
-    getSurvivorPicks(),
-    getPabWeeks(),
-  ]);
+  const entryId = standings.find((s) => s.playerId === session.player.id)?.entryId;
   const myPick = picks.find((p) => p.entryId === entryId && p.matchweekId === mw.id);
   const pabFixtureIds = new Set(weeks.map((w) => w.fixtureId).filter((id) => id !== null));
   return {
@@ -95,11 +99,41 @@ function FixturesSkeleton() {
 }
 
 async function Fixtures({ searchParams }: Pick<PageProps<"/fixtures">, "searchParams">) {
+  const data = loadRows();
   const { tz } = await searchParams;
   const zone: LeagueZone = tz === "UK" ? "UK" : "PT";
-  const timeZone = LEAGUE_ZONES[zone];
+  const { title, rows, live } = await data;
+  const anyLive = rows.some((r) => LIVE.has(r.status));
+  const zones = ["PT", "UK"] as const;
 
-  const { title, rows, live } = await loadRows();
+  // Both time zones are rendered here, so the PT/UK switch flips instantly
+  // on the phone instead of asking the server again.
+  return (
+    <>
+      {anyLive && <LiveRefresh />}
+      <ZoneSwitch
+        initial={zone}
+        title={<SectionTitle>{title}</SectionTitle>}
+        views={
+          Object.fromEntries(zones.map((z) => [z, schedule(rows, z)])) as Record<
+            LeagueZone,
+            ZoneView
+          >
+        }
+      />
+
+      <p className="text-muted mt-6 text-xs">
+        Kickoffs can move for TV.{" "}
+        {live
+          ? "Scores update every few minutes while games are on."
+          : "Sample data: sign in to see live fixtures."}
+      </p>
+    </>
+  );
+}
+
+function schedule(rows: Row[], zone: LeagueZone): ZoneView {
+  const timeZone = LEAGUE_ZONES[zone];
   const days = new Map<string, { label: string; games: Row[] }>();
   for (const f of rows) {
     const k = new Date(f.kickoff);
@@ -107,38 +141,12 @@ async function Fixtures({ searchParams }: Pick<PageProps<"/fixtures">, "searchPa
     if (!days.has(key)) days.set(key, { label: formatDay(k, timeZone), games: [] });
     days.get(key)!.games.push(f);
   }
-
-  const anyLive = rows.some((r) => LIVE.has(r.status));
-  return (
+  const subtitle =
+    rows.length > 0
+      ? `${formatDay(new Date(rows[0].kickoff), timeZone)}${days.size > 1 ? ` – ${[...days.values()].at(-1)!.label}` : ""}`
+      : null;
+  const list = (
     <>
-      {anyLive && <LiveRefresh />}
-      <div className="flex items-end justify-between">
-        <div>
-          <SectionTitle>{title}</SectionTitle>
-          {rows.length > 0 && (
-            <div className="text-muted text-sm">
-              {formatDay(new Date(rows[0].kickoff), timeZone)}
-              {days.size > 1 ? ` – ${[...days.values()].at(-1)!.label}` : ""}
-            </div>
-          )}
-        </div>
-        <div role="group" aria-label="Time zone" className="bg-surface flex gap-1 rounded-full p-1">
-          {(["PT", "UK"] as const).map((z) => (
-            <Link
-              key={z}
-              href={`/fixtures?tz=${z}`}
-              aria-current={z === zone ? "true" : undefined}
-              className={
-                "flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 text-xs font-bold " +
-                (z === zone ? "bg-accent text-bg" : "text-muted")
-              }
-            >
-              {z}
-            </Link>
-          ))}
-        </div>
-      </div>
-
       {[...days.values()].map((d) => (
         <div key={d.label}>
           <div className="text-muted mt-5 mb-2 text-xs font-bold tracking-[0.08em] uppercase">
@@ -196,13 +204,7 @@ async function Fixtures({ searchParams }: Pick<PageProps<"/fixtures">, "searchPa
           </ul>
         </div>
       ))}
-
-      <p className="text-muted mt-6 text-xs">
-        Kickoffs can move for TV.{" "}
-        {live
-          ? "Scores update every few minutes while games are on."
-          : "Sample data: sign in to see live fixtures."}
-      </p>
     </>
   );
+  return { subtitle, list };
 }

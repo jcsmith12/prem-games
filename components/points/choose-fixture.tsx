@@ -14,6 +14,7 @@ export function ChooseFixture({
 }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const [chosen, setChosen] = useState<number | null>(null);
   return (
     <section className="border-line bg-surface overflow-hidden rounded-[20px] border">
       <div className="border-line flex items-center justify-between border-b px-[18px] py-3.5">
@@ -29,17 +30,20 @@ export function ChooseFixture({
             key={o.id}
             type="button"
             disabled={pending}
-            onClick={() =>
+            onClick={() => {
+              setChosen(o.id);
               start(async () => {
                 setError(null);
                 const r = await chooseFixture(weekId, o.id);
                 if (!r.ok) setError(r.message);
-              })
-            }
+              });
+            }}
             className="rounded-btn border-line bg-surface-2 flex min-h-[52px] items-center justify-between gap-3 border px-3.5 text-left text-sm font-semibold"
           >
             <span>{o.label}</span>
-            <small className="text-muted font-medium whitespace-nowrap">{o.when}</small>
+            <small className="text-muted font-medium whitespace-nowrap">
+              {pending && chosen === o.id ? "Saving…" : o.when}
+            </small>
           </button>
         ))}
         {options.length === 0 ? (

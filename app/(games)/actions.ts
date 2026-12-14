@@ -24,9 +24,21 @@ async function member() {
 
 /** Survivor: make or change this matchweek's pick (DB enforces the lock). */
 export async function savePick(matchweekId: number, clubId: number): Promise<ActionResult> {
-  const me = await member();
-  if (!me) return { ok: false, message: "Please sign in again." };
+  if (![matchweekId, clubId].every(Number.isInteger))
+    return { ok: false, message: "Something went wrong. Please try again." };
   const db = await createClient();
+  // The sign-in check and the fixture lookup don't depend on each other.
+  const [me, { data: fixture }] = await Promise.all([
+    member(),
+    db
+      .from("fixtures")
+      .select("id")
+      .eq("matchweek_id", matchweekId)
+      .or(`home_club_id.eq.${clubId},away_club_id.eq.${clubId}`)
+      .maybeSingle(),
+  ]);
+  if (!me) return { ok: false, message: "Please sign in again." };
+  if (!fixture) return { ok: false, message: "That club doesn't play this matchweek." };
 
   const { data: entry } = await db
     .from("survivor_entries")
@@ -34,14 +46,6 @@ export async function savePick(matchweekId: number, clubId: number): Promise<Act
     .eq("player_id", me.id)
     .maybeSingle();
   if (!entry) return { ok: false, message: "You're not in Survivor this season." };
-
-  const { data: fixture } = await db
-    .from("fixtures")
-    .select("id")
-    .eq("matchweek_id", matchweekId)
-    .or(`home_club_id.eq.${clubId},away_club_id.eq.${clubId}`)
-    .maybeSingle();
-  if (!fixture) return { ok: false, message: "That club doesn't play this matchweek." };
 
   const { error } = await db.from("survivor_picks").upsert(
     {
