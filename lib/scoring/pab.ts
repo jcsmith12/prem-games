@@ -59,3 +59,37 @@ export function pabStandings(totals: Record<string, number>): PabStanding[] {
     gapToLeader: total - leader,
   }));
 }
+
+export interface PabWeekRow {
+  name: string;
+  /** null = no prediction. */
+  prediction: Score | null;
+  points: number;
+  isBot: boolean;
+}
+
+/**
+ * One past week, laid out for the history list: every player's prediction and
+ * points (lowest first), with the 1–1 bot slotted in by its points.
+ */
+export function pabWeekRows(
+  players: readonly { name: string; prediction: Score | null }[],
+  result: Score,
+): PabWeekRow[] {
+  const rows: PabWeekRow[] = players.map((p) => ({
+    name: p.name,
+    prediction: p.prediction,
+    points: pabPoints(p.prediction, result),
+    isBot: false,
+  }));
+  rows.push({
+    name: "The 1–1 bot",
+    prediction: BOT_PREDICTION,
+    points: pabPoints(BOT_PREDICTION, result),
+    isBot: true,
+  });
+  return rows.sort(
+    (a, b) =>
+      a.points - b.points || Number(a.isBot) - Number(b.isBot) || a.name.localeCompare(b.name),
+  );
+}

@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { getFixtureById, getFixtures, hasKickedOff, type Fixture } from "@/lib/data/league";
 import {
   getPabEntries,
+  getPabHistory,
   getPabStandings,
   getPabWeeks,
   getPredictions,
@@ -15,6 +16,7 @@ import { ComingSoon, SectionTitle } from "@/components/ui";
 import { Notice } from "@/components/ui-extra";
 import { ChooseFixture } from "@/components/points/choose-fixture";
 import { PredictCard } from "@/components/points/predict-card";
+import { PastWeeks } from "@/components/points/past-weeks";
 
 export const metadata = { title: "Points are Bad · Prem Games" };
 
@@ -32,7 +34,7 @@ export default function PointsPage() {
 
 async function Points() {
   // League data loads alongside the sign-in check (see Survivor).
-  const data = Promise.all([getPabEntries(), getPabWeeks(), getPabStandings()]);
+  const data = Promise.all([getPabEntries(), getPabWeeks(), getPabStandings(), getPabHistory()]);
   const session = await getSession();
   if (session.kind !== "member") {
     return (
@@ -42,7 +44,7 @@ async function Points() {
     );
   }
   const me = session.player;
-  const [entries, weeks, standings] = await data;
+  const [entries, weeks, standings, history] = await data;
   const mine = entries.find((e) => e.playerId === me.id);
   if (!mine) {
     return (
@@ -212,6 +214,7 @@ async function Points() {
         Points = how far off each team&apos;s goals you were, added up. Exact score scores 0; no
         prediction scores 5.
       </p>
+      <PastWeeks weeks={history} myEntryId={mine.id} />
     </>
   );
 }

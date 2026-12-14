@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { createClient } from "../supabase/server";
-import { getSeason } from "./league";
+import { getFixturesByIds, getSeason, type Fixture } from "./league";
 
 export interface PabWeek {
   id: number;
@@ -103,4 +103,52 @@ export const getWeekPoints = cache(async (weekId: number, entryId: number): Prom
   const db = await createClient();
   const { data } = await db.from("pab_week_points").select("points").eq("week_id", weekId).eq("entry_id", entryId).maybeSingle();
   return (data as { points: number } | null)?.points ?? null;
+});
+
+export interface PabHistoryWeek {
+  id: number;
+  weekNumber: number;
+  chooserName: string;
+  void: boolean;
+  /** null if the game was never chosen or the fixture is missing. */
+  fixture: Fixture | null;
+  /** Every entry's prediction (null = none made). */
+  predictions: { entryId: number; name: string; prediction: { home: number; away: number } | null }[];
+}
+
+/**
+ * Finished weeks (scored or void), newest first, with the game and everyone's
+ * predictions. RLS shows others' predictions once the game has kicked off,
+ * which every finished week has.
+ */
+export const getPabHistory = cache(async (): Promise<PabHistoryWeek[]> => {
+  const [entries, weeks] = await Promise.all([getPabEntries(), getPabWeeks()]);
+  const done = weeks.filter((w) => w.status === "scored" || w.status === "void").reverse();
+  if (!done.length) return [];
+  const db = await createClient();
+  const fixtureIds = done.flatMap((w) => (w.fixtureId ? [w.fixtureId] : []));
+  const [fixtures, { data }] = await Promise.all([
+    getFixturesByIds(fixtureIds),
+    db
+      .from("pab_predictions")
+      .select("week_id, entry_id, home_goals, away_goals")
+      .in("week_id", done.map((w) => w.id)),
+  ]);
+  type Row = { week_id: number; entry_id: number; home_goals: number; away_goals: number };
+  const preds = (data ?? []) as Row[];
+  return done.map((w) => ({
+    id: w.id,
+    weekNumber: w.weekNumber,
+    chooserName: w.chooserName,
+    void: w.status === "void",
+    fixture: fixtures.find((f) => f.id === w.fixtureId) ?? null,
+    predictions: entries.map((e) => {
+      const p = preds.find((x) => x.week_id === w.id && x.entry_id === e.id);
+      return {
+        entryId: e.id,
+        name: e.name,
+        prediction: p ? { home: p.home_goals, away: p.away_goals } : null,
+      };
+    }),
+  }));
 });

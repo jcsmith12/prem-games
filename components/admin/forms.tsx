@@ -359,7 +359,7 @@ export function PickForm(props: {
           aria-pressed={game === "p"}
           onClick={() => setGame("p")}
         >
-          Points are Bad wk {props.week?.number}
+          {props.week ? `Points are Bad wk ${props.week.number}` : "No PaB week"}
         </button>
       </div>
       <p className="text-muted mt-3 text-xs">

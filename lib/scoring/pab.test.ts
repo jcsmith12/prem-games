@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import seed from "../../data/seed-2026-27.json";
-import { botTotal, pabPoints, pabStandings, pabTotals, type PabWeek } from "./pab";
+import { botTotal, pabPoints, pabStandings, pabTotals, pabWeekRows, type PabWeek } from "./pab";
 import type { Score } from "./types";
 
 type SeedPrediction = {
@@ -83,5 +83,27 @@ describe("2026-27 seed reconciliation", () => {
     const table = pabStandings(pab.totals_recorded);
     expect(table[0]).toMatchObject({ player: "Jace", rank: 1, gapToLeader: 0 });
     expect(table.at(-1)).toMatchObject({ player: "Kai", total: 49 });
+  });
+});
+
+describe("pabWeekRows (history list)", () => {
+  it("week 14 (Spurs 1–1 Arsenal): lowest first, bot slotted in, misses score 5", () => {
+    const rows = pabWeekRows(
+      [
+        { name: "Payton", prediction: { home: 3, away: 1 } },
+        { name: "Rio", prediction: null },
+        { name: "James", prediction: { home: 1, away: 1 } },
+        { name: "Jace", prediction: { home: 1, away: 2 } },
+      ],
+      { home: 1, away: 1 },
+    );
+    expect(rows.map((r) => [r.name, r.points])).toEqual([
+      ["James", 0],
+      ["The 1–1 bot", 0],
+      ["Jace", 1],
+      ["Payton", 2],
+      ["Rio", 5],
+    ]);
+    expect(rows.find((r) => r.name === "Rio")?.prediction).toBeNull();
   });
 });
