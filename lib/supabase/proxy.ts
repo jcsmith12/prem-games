@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { supabaseConfigured, supabasePublicKey, supabaseUrl } from "./env";
 
 // /api/cron authenticates itself with a bearer secret.
-const PUBLIC_PATHS = ["/login", "/auth", "/api/cron", "/manifest.webmanifest"];
+const PUBLIC_PATHS = ["/login", "/auth", "/api/cron", "/manifest.webmanifest", "/sw.js"];
 
 /**
  * Refreshes the Supabase session cookie on each request and sends signed-out

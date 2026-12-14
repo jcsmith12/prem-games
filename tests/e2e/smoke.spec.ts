@@ -28,3 +28,25 @@ test("can be added to the home screen", async ({ request }) => {
   expect((await request.get("/icons/icon-192.png")).ok()).toBe(true);
   expect((await request.get("/apple-icon.png")).ok()).toBe(true);
 });
+
+test("settings shows a switch for each notification type", async ({ page }) => {
+  await page.goto("/survivor");
+  await page.getByRole("link", { name: /^Settings/ }).click();
+  await expect(page.getByRole("heading", { name: "Settings" })).toBeVisible();
+  await expect(page.getByRole("switch")).toHaveCount(5);
+  await expect(page.getByRole("switch", { name: "Pick reminders" })).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
+  await expect(page.getByRole("switch", { name: "Goals in your games" })).toHaveAttribute(
+    "aria-checked",
+    "false",
+  );
+});
+
+test("serves the push service worker fresh", async ({ request }) => {
+  const res = await request.get("/sw.js");
+  expect(res.ok()).toBe(true);
+  expect(res.headers()["cache-control"]).toContain("no-cache");
+  expect(await res.text()).toContain("showNotification");
+});

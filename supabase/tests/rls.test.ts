@@ -521,4 +521,50 @@ describe.skipIf(!URL)("database security (RLS + lock triggers)", () => {
       });
     });
   });
+
+  describe("Push notifications", () => {
+    it("players see only their own devices and switches, and can't write them", async () => {
+      const pid = async (name: string) =>
+        (await one<{ id: string }>("select id from players where display_name = $1", [name])).id;
+      const james = await pid("James");
+      const kai = await pid("Kai");
+      await db.query(
+        `insert into push_subscriptions (player_id, endpoint, p256dh, auth)
+         values ($1, 'https://web.push.apple.com/j', 'p', 'a'), ($2, 'https://web.push.apple.com/k', 'p', 'a')`,
+        [james, kai],
+      );
+      await db.query(
+        `insert into push_preferences (player_id, kind, enabled) values ($1, 'goals', true), ($2, 'news', true)`,
+        [james, kai],
+      );
+      const rows = (sql: string) => db.query(sql).then((r) => r.rows);
+      await asUser(db, KAI, async () => {
+        expect(await rows("select endpoint from push_subscriptions")).toEqual([
+          { endpoint: "https://web.push.apple.com/k" },
+        ]);
+        expect(await rows("select kind from push_preferences")).toEqual([{ kind: "news" }]);
+      });
+      await asUser(db, KAI, async () => {
+        await expect(
+          db.query(
+            "insert into push_preferences (player_id, kind, enabled) values ($1, 'goals', true)",
+            [kai],
+          ),
+        ).rejects.toThrow(/row-level security|permission denied/);
+      });
+    });
+
+    it("sends each key to a player once at most", async () => {
+      const james = (
+        await one<{ id: string }>("select id from players where display_name = 'James'")
+      ).id;
+      const ins = () =>
+        db.query(
+          "insert into push_sent (player_id, key, kind, title) values ($1, 'goal:f1:1-0', 'goals', 'Goal')",
+          [james],
+        );
+      await ins();
+      await expect(ins()).rejects.toThrow(/duplicate key/);
+    });
+  });
 });

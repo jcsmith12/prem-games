@@ -212,7 +212,7 @@ Club colour dots use each club's primary colour (see the `C`/`TEAMS` maps in the
 
 ## 7. Notifications — Microsoft Teams "Football" chat (phase 2)
 
-**Decided:** notifications go to the league's existing Microsoft Teams group chat, called **"Football"**. No email or push for now.
+**Decided:** notifications go to the league's existing Microsoft Teams group chat, called **"Football"**. No email. Personal phone push was added later (2026-12-14), see §7a.
 
 **How the app posts:** through a Teams **Workflows** webhook. Do **not** build on the old Office 365 connector "Incoming Webhook": Microsoft has retired it in favour of Workflows.
 
@@ -233,6 +233,20 @@ Club colour dots use each club's primary colour (see the `C`/`TEAMS` maps in the
 | Results scored                                                             | Survivor: who ticked a club off this week + top 3 clubs-left. PaB: result, each person's points, top 3 + the 1–1 bot         |
 
 **Admin controls:** turn each message type on or off, a "Send test message" button, and the last 20 sends with their status.
+
+### 7a. Phone push notifications (added 2026-12-14)
+
+Web push (VAPID) to each player's devices, alongside the Teams chat. iPhones need the home-screen app (iOS 16.4+). Each player turns it on per device on **/settings** and chooses kinds; no row in `push_preferences` means the default:
+
+| Kind        | Default | When                                                                       |
+| ----------- | ------- | -------------------------------------------------------------------------- |
+| `reminders` | on      | 2 h before the Survivor / PaB lock, only if you haven't picked / predicted |
+| `chooser`   | on      | Your turn to choose the PaB game (last 48 h before the matchweek)          |
+| `results`   | on      | Your Survivor club's result and clubs left; your PaB points and place      |
+| `goals`     | off     | Each new score in your Survivor club's game or the PaB game, while it's on |
+| `news`      | off     | The Teams open / chosen / reveal / results messages, as pushes             |
+
+Sent from the 5-minute cron after the Teams messages; `push_sent (player_id, key)` makes each one go out once at most. Devices that the push service reports gone (404/410) are deleted.
 
 ---
 

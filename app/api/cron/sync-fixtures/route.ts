@@ -4,6 +4,7 @@ import { createFootballDataClient } from "@/lib/football-data/client";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { runSync, type SyncScope } from "@/lib/sync/run";
 import { runNotifications } from "@/lib/notify/run";
+import { runPush } from "@/lib/push/run";
 
 export const maxDuration = 300;
 
@@ -34,9 +35,10 @@ export async function POST(request: NextRequest) {
   try {
     const report = await runSync(db, createFootballDataClient({ token }), scope);
     if (report.problems.length) console.warn("sync problems", report.problems);
-    // Teams messages go out after scoring; they never fail the sync.
+    // Teams messages and phone pushes go out after scoring; they never fail the sync.
     const notifications = await runNotifications(db);
-    return NextResponse.json({ ...report, notifications });
+    const push = await runPush(db);
+    return NextResponse.json({ ...report, notifications, push });
   } catch (e) {
     console.error("sync failed", e instanceof Error ? e.message : e);
     return NextResponse.json({ error: "sync failed" }, { status: 502 });

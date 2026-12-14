@@ -47,24 +47,15 @@ async function AdminLink() {
 async function Avatar() {
   const session = await getSession();
   const label = session.kind === "member" ? initials(session.player.displayName) : "?";
-  if (session.kind === "demo") {
-    return (
-      <div className="bg-surface-2 flex size-9 items-center justify-center rounded-full text-sm font-bold">
-        {label}
-      </div>
-    );
-  }
   return (
-    <form action="/auth/signout" method="post">
-      <button
-        type="submit"
-        title="Sign out"
-        aria-label={`Sign out${session.kind === "member" ? ` ${session.player.displayName}` : ""}`}
-        className="bg-surface-2 flex size-11 items-center justify-center rounded-full text-sm font-bold"
-      >
-        {label}
-      </button>
-    </form>
+    <Link
+      href="/settings"
+      title="Settings"
+      aria-label={`Settings${session.kind === "member" ? ` for ${session.player.displayName}` : ""}`}
+      className="bg-surface-2 flex size-11 items-center justify-center rounded-full text-sm font-bold"
+    >
+      {label}
+    </Link>
   );
 }
 
@@ -81,6 +72,14 @@ async function Gate({ children }: { children: React.ReactNode }) {
             {session.email ?? "This email"} isn&apos;t in the league. Ask the league admin to add
             you, then sign in again.
           </p>
+          <form action="/auth/signout" method="post" className="mt-3">
+            <button
+              type="submit"
+              className="rounded-btn border-line bg-surface-2 text-text min-h-11 border px-4 text-sm font-bold"
+            >
+              Sign out
+            </button>
+          </form>
         </Card>
       );
     case "demo":

@@ -66,6 +66,16 @@ select public.schedule_sync('https://<your-app>.vercel.app');
 
 Needs `FOOTBALL_DATA_TOKEN` and `SUPABASE_SERVICE_ROLE_KEY` in the app's env.
 
+## Phone notifications (web push)
+
+Each player turns notifications on per device from **Settings** (tap your initials), and picks which kinds they want: pick reminders, your turn to choose, your results, goals in your games, league news. On iPhone this only works from the home-screen app (iOS 16.4+): Share → Add to Home Screen, open it from there, then Settings → Turn on.
+
+Pushes are planned in `lib/push/plan.ts` (pure, unit-tested) and sent by the same 5-minute cron call as the sync, with each (player, message) sent once at most (`push_sent`). Setup, once:
+
+1. Run `supabase/migrations/20261214000001_push.sql` in the Supabase SQL editor.
+2. Make a VAPID key pair (any web-push key generator, e.g. `npx web-push generate-vapid-keys`).
+3. In Vercel add `NEXT_PUBLIC_VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` (optionally `VAPID_SUBJECT`, a `mailto:` or `https:` contact; defaults to the site URL), then redeploy. Changing the keys later turns everyone's devices off.
+
 ## Layout
 
 ```
@@ -79,6 +89,9 @@ lib/auth.ts         Current player / membership check
 supabase/           SQL migrations, seed, and database security tests
 lib/football-data/  API client (rate limit + retry) and club-name mapping
 lib/sync/           Pure sync/scoring planner (unit-tested) and the runner the cron route calls
+lib/notify/         Teams chat messages: planner, cards, sender
+lib/push/           Phone push notifications: kinds, planner, sender
+public/sw.js        Service worker that shows pushes and opens the app on tap
 lib/sample/         MW15 sample fixtures for demo mode
 ```
 

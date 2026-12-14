@@ -77,14 +77,17 @@ export async function postOnce(
 type FixtureDb = {
   id: number;
   kickoff: string;
+  status: string;
   home_goals: number | null;
   away_goals: number | null;
   home: { name: string };
   away: { name: string };
 };
 const FIXTURE_COLS =
-  "id, kickoff, home_goals, away_goals, home:clubs!fixtures_home_club_id_fkey(name), away:clubs!fixtures_away_club_id_fkey(name)";
+  "id, kickoff, status, home_goals, away_goals, home:clubs!fixtures_home_club_id_fkey(name), away:clubs!fixtures_away_club_id_fkey(name)";
 const toFixture = (f: FixtureDb): SnapshotFixture => ({
+  id: f.id,
+  status: f.status,
   home: f.home.name,
   away: f.away.name,
   kickoff: f.kickoff,
