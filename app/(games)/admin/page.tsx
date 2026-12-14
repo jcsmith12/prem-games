@@ -223,53 +223,91 @@ function Pab({ data }: { data: AdminData }) {
 }
 
 function Picks({ data }: { data: AdminData }) {
-  const fx = data.pabWeek?.fixtureId
-    ? data.currentFixtures.find((f) => f.id === data.pabWeek!.fixtureId)
+  const t = data.picks;
+  if (!t) return <Notice title="No matchweek">There are no matchweeks yet.</Notice>;
+  const n = t.matchweek.number;
+  const has = (k: number) => data.matchweeks.some((m) => m.number === k);
+  const isCurrent = t.matchweek.id === data.current?.id;
+  const fx = t.pabWeek?.fixtureId
+    ? t.fixtures.find((f) => f.id === t.pabWeek!.fixtureId)
     : undefined;
+  const clubsThisWeek = t.fixtures.flatMap((f) => [f.home, f.away]);
   const players = data.players
     .filter((p) => p.survivorEntryId != null || p.pabEntryId != null)
     .map((p) => {
-      const sp = data.survivorPicks.find((x) => x.entryId === p.survivorEntryId);
-      const pr = data.predictions.find((x) => x.entryId === p.pabEntryId);
+      const sp = t.survivorPicks.find((x) => x.entryId === p.survivorEntryId);
+      const pr = t.predictions.find((x) => x.entryId === p.pabEntryId);
       return {
         id: p.id,
         name: p.name,
         inSurvivor: p.survivorEntryId != null,
         inPab: p.pabEntryId != null,
         survivorPick: sp
-          ? (data.currentFixtures
-              .flatMap((f) => [f.home, f.away])
-              .find((c) => c.code === sp.clubCode)?.name ?? sp.clubCode)
+          ? (clubsThisWeek.find((c) => c.code === sp.clubCode)?.name ?? sp.clubCode)
           : null,
         prediction: pr ? `${pr.home}–${pr.away}` : null,
       };
     });
   const missS = players.filter((p) => p.inSurvivor && !p.survivorPick).map((p) => p.name);
   const missP = players.filter((p) => p.inPab && !p.prediction).map((p) => p.name);
-  const clubs = data.currentFixtures
-    .flatMap((f) => [f.home, f.away])
+  const clubs = [...clubsThisWeek]
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((c) => ({ id: c.id, name: c.name }));
+  const step =
+    "rounded-btn border-line bg-surface flex min-h-10 min-w-10 items-center justify-center border font-bold";
+  const result =
+    fx && fx.homeGoals != null && fx.awayGoals != null ? ` (${fx.homeGoals}–${fx.awayGoals})` : "";
   return (
     <>
-      <H2>Enter a pick for someone</H2>
+      <div className="flex items-center justify-between">
+        <H2>Enter a pick · MW{n}</H2>
+        <div className="flex gap-1.5">
+          {has(n - 1) ? (
+            <Link
+              className={step}
+              aria-label="Previous matchweek"
+              href={`/admin?s=picks&mw=${n - 1}`}
+            >
+              ‹
+            </Link>
+          ) : null}
+          {has(n + 1) ? (
+            <Link className={step} aria-label="Next matchweek" href={`/admin?s=picks&mw=${n + 1}`}>
+              ›
+            </Link>
+          ) : null}
+        </div>
+      </div>
       <p className="text-muted mb-3 text-xs">
-        For when someone sends their pick in the chat. Still to pick in Survivor:{" "}
-        {missS.join(", ") || "nobody"}. Still to predict in Points are Bad:{" "}
-        {missP.join(", ") || "nobody"}. This works after the deadline too.
+        {isCurrent ? (
+          "For when someone sends their pick in the chat, or is still on the spreadsheet. This works after the deadline too. "
+        ) : (
+          <>
+            <b className="text-text">Past matchweek.</b> Saving here changes that week&apos;s result
+            for the player, and the tables update straight away.{" "}
+            {!isCurrent && data.current ? (
+              <Link className="text-accent underline" href="/admin?s=picks">
+                Back to MW{data.current.number}
+              </Link>
+            ) : null}{" "}
+          </>
+        )}
+        No Survivor pick: {missS.join(", ") || "nobody"}. No Points are Bad prediction:{" "}
+        {missP.join(", ") || "nobody"}.
       </p>
       <Card>
         <PickForm
+          key={t.matchweek.id}
           players={players}
-          matchweekId={data.current?.id ?? null}
-          matchweekNumber={data.current?.number ?? null}
+          matchweekId={t.matchweek.id}
+          matchweekNumber={n}
           clubs={clubs}
           week={
-            data.pabWeek
+            t.pabWeek
               ? {
-                  id: data.pabWeek.id,
-                  number: data.pabWeek.weekNumber,
-                  game: fx ? `${fx.home.name} v ${fx.away.name}` : null,
+                  id: t.pabWeek.id,
+                  number: t.pabWeek.weekNumber,
+                  game: fx ? `${fx.home.name} v ${fx.away.name}${result}` : null,
                 }
               : null
           }

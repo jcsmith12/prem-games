@@ -47,6 +47,14 @@ export interface AdminData {
   } | null;
   survivorPicks: { entryId: number; clubCode: string }[];
   predictions: { entryId: number; home: number; away: number }[];
+  /** The matchweek the Picks section enters for (?mw=, default the current one). */
+  picks: {
+    matchweek: { id: number; number: number; status: string };
+    fixtures: AdminFixture[];
+    pabWeek: { id: number; weekNumber: number; status: string; fixtureId: number | null } | null;
+    survivorPicks: { entryId: number; clubCode: string }[];
+    predictions: { entryId: number; home: number; away: number }[];
+  } | null;
   log: { at: string; action: string; target: string; actor: string | null }[];
   teams: {
     connected: boolean;
@@ -192,8 +200,52 @@ export async function getAdminData(mwNumber?: number): Promise<AdminData | null>
     (p) => ({ entryId: p.entry_id, home: p.home_goals, away: p.away_goals }),
   );
 
+  // Picks can be entered for any matchweek (catching up from the old sheet).
+  const target = (mwNumber && matchweeks.find((m) => m.number === mwNumber)) || current;
+  let picks: AdminData["picks"] = null;
+  if (target) {
+    const same = target.id === current?.id;
+    const [tFixtures, tWeekRes, tPicksRes] = await Promise.all([
+      same ? currentFixtures : fixturesFor(target.id),
+      same
+        ? Promise.resolve({ data: w })
+        : db
+            .from("pab_weeks")
+            .select("id, week_number, status, chooser_entry_id, fixture_id")
+            .eq("season_id", s.id)
+            .eq("matchweek_id", target.id)
+            .maybeSingle(),
+      same
+        ? Promise.resolve({ data: picksRes.data })
+        : db.from("survivor_picks").select("entry_id, clubs(code)").eq("matchweek_id", target.id),
+    ]);
+    const tw = tWeekRes.data as typeof w;
+    const tPreds = same
+      ? predictions
+      : tw
+        ? (
+            ((await db
+              .from("pab_predictions")
+              .select("entry_id, home_goals, away_goals")
+              .eq("week_id", tw.id)).data ?? []) as { entry_id: number; home_goals: number; away_goals: number }[]
+          ).map((p) => ({ entryId: p.entry_id, home: p.home_goals, away: p.away_goals }))
+        : [];
+    picks = {
+      matchweek: { id: target.id, number: target.number, status: target.status },
+      fixtures: tFixtures,
+      pabWeek: tw
+        ? { id: tw.id, weekNumber: tw.week_number, status: tw.status, fixtureId: tw.fixture_id }
+        : null,
+      survivorPicks: ((tPicksRes.data ?? []) as unknown as { entry_id: number; clubs: { code: string } }[]).map(
+        (p) => ({ entryId: p.entry_id, clubCode: p.clubs.code }),
+      ),
+      predictions: tPreds,
+    };
+  }
+
   return {
     season: s,
+    picks,
     matchweeks,
     current,
     shown: shown ? { id: shown.id, number: shown.number } : null,

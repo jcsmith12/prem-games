@@ -94,6 +94,13 @@ export const getFixtureById = cache(async (id: number): Promise<Fixture | null> 
   return data ? toFixture(data as unknown as FixtureRow) : null;
 });
 
+export const getFixturesByIds = cache(async (ids: readonly number[]): Promise<Fixture[]> => {
+  if (!ids.length) return [];
+  const db = await createClient();
+  const { data } = await db.from("fixtures").select(FIXTURE_COLUMNS).in("id", [...ids]);
+  return ((data ?? []) as unknown as FixtureRow[]).map(toFixture);
+});
+
 export const getClubs = cache(async (): Promise<Club[]> => {
   const db = await createClient();
   const { data } = await db.from("clubs").select("id, code, name, short_name, color").order("code");
