@@ -10,6 +10,9 @@ const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
 
 export interface SnapshotFixture {
+  /** fixtures.id and API status; the push planner uses them for goal alerts. */
+  id?: number;
+  status?: string;
   home: string;
   away: string;
   kickoff: string;
