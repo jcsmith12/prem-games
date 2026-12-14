@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { getSession } from "@/lib/auth";
 import { getClubs, getCurrentMatchweek, getFixtures, hasKickedOff } from "@/lib/data/league";
-import { getMySurvivorEntry, getSurvivorPicks, getSurvivorStandings } from "@/lib/data/survivor";
+import { getSurvivorPicks, getSurvivorStandings } from "@/lib/data/survivor";
 import { formatDay, formatKickoff, LEAGUE_ZONES } from "@/lib/time";
 import { ComingSoon, SectionTitle } from "@/components/ui";
 import { Notice, ordinal } from "@/components/ui-extra";
@@ -20,6 +20,16 @@ export default function SurvivorPage() {
 }
 
 async function Survivor() {
+  // Start the league data alongside the sign-in check, not after it: each
+  // database round trip is a wait the person sees after tapping.
+  const mwP = getCurrentMatchweek();
+  const data = Promise.all([
+    mwP,
+    mwP.then((m) => (m ? getFixtures(m.id) : [])),
+    getSurvivorStandings(),
+    getSurvivorPicks(),
+    getClubs(),
+  ]);
   const session = await getSession();
   if (session.kind !== "member") {
     return (
@@ -29,13 +39,8 @@ async function Survivor() {
     );
   }
   const me = session.player;
-  const [entryId, mw, standings, picks, clubs] = await Promise.all([
-    getMySurvivorEntry(me.id),
-    getCurrentMatchweek(),
-    getSurvivorStandings(),
-    getSurvivorPicks(),
-    getClubs(),
-  ]);
+  const [mw, fixtures, standings, picks, clubs] = await data;
+  const entryId = standings.find((s) => s.playerId === me.id)?.entryId ?? null;
   if (!entryId) {
     return (
       <Notice title="Not in Survivor">
@@ -48,7 +53,6 @@ async function Survivor() {
       <Notice title="No matchweek yet">Fixtures haven&apos;t loaded yet. Check back soon.</Notice>
     );
 
-  const fixtures = await getFixtures(mw.id);
   const myPicks = picks.filter((p) => p.entryId === entryId);
   const tickedIds = new Set(myPicks.filter((p) => p.outcome === "win").map((p) => p.clubId));
   const current = myPicks.find((p) => p.matchweekId === mw.id) ?? null;

@@ -53,13 +53,15 @@ export const getPabEntries = cache(async (): Promise<PabEntry[]> => {
 export const getPabWeeks = cache(async (): Promise<PabWeek[]> => {
   const season = await getSeason();
   if (!season) return [];
-  const entries = await getPabEntries();
   const db = await createClient();
-  const { data } = await db
-    .from("pab_weeks")
-    .select("id, week_number, matchweek_id, chooser_entry_id, fixture_id, status")
-    .eq("season_id", season.id)
-    .order("week_number");
+  const [entries, { data }] = await Promise.all([
+    getPabEntries(),
+    db
+      .from("pab_weeks")
+      .select("id, week_number, matchweek_id, chooser_entry_id, fixture_id, status")
+      .eq("season_id", season.id)
+      .order("week_number"),
+  ]);
   type Row = { id: number; week_number: number; matchweek_id: number | null; chooser_entry_id: number; fixture_id: number | null; status: PabWeek["status"] };
   return ((data ?? []) as Row[]).map((r) => ({
     id: r.id, weekNumber: r.week_number, matchweekId: r.matchweek_id, chooserEntryId: r.chooser_entry_id,

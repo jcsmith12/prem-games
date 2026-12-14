@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 
 const TABS = [
@@ -21,14 +21,29 @@ export function TabBar() {
             href={t.href}
             aria-current={active ? "page" : undefined}
             className={
-              "flex min-h-11 flex-1 items-center justify-center rounded-[9px] text-sm " +
+              "relative flex min-h-11 flex-1 items-center justify-center overflow-hidden rounded-[9px] text-sm " +
               (active ? "bg-accent text-bg font-bold" : "text-muted hover:text-text font-semibold")
             }
           >
-            {t.label}
+            <Pending />
+            <span className="relative">{t.label}</span>
           </Link>
         );
       })}
     </nav>
+  );
+}
+
+/** Lights the tapped tab straight away if the next screen isn't ready yet. */
+function Pending() {
+  const { pending } = useLinkStatus();
+  return (
+    <span
+      aria-hidden
+      className={
+        "bg-accent/25 absolute inset-0 transition-opacity " +
+        (pending ? "animate-pulse opacity-100" : "opacity-0")
+      }
+    />
   );
 }

@@ -10,8 +10,15 @@ test("home redirects to Survivor and tabs navigate", async ({ page }) => {
 test("fixtures PT/UK toggle", async ({ page }) => {
   await page.goto("/fixtures?tz=UK");
   await expect(page.getByText("7:00pm")).toBeVisible(); // Palace v Man United
-  await page.getByRole("link", { name: "PT" }).click();
+  // Flips in the browser, without asking the server again.
+  let serverCalls = 0;
+  page.on("request", (r) => {
+    if (r.url().includes("/fixtures")) serverCalls++;
+  });
+  await page.getByRole("button", { name: "PT" }).click();
   await expect(page.getByText("11:00am")).toBeVisible();
+  await expect(page).toHaveURL(/tz=PT/);
+  expect(serverCalls).toBe(0);
 });
 
 test("admin is closed to non-admins", async ({ page }) => {
