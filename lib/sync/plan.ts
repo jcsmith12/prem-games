@@ -179,18 +179,30 @@ export function planSurvivorOutcomes(
 
 export interface PabWeekRow {
   id: number;
+  matchweek_id: number | null;
   fixture_id: number | null;
   status: string;
 }
 
-/** open → locked at kickoff; open/locked → scored once the fixture finishes. */
+/**
+ * open → locked at kickoff; open/locked → scored once the fixture finishes.
+ * A week whose chooser never picked a game goes void once its matchweek is
+ * over (every game finished or called off, and at least one played).
+ */
 export function planPabWeekStatus(
   weeks: readonly PabWeekRow[],
   fixtures: ReadonlyMap<number, FixtureRow>,
   now: Date,
-): { id: number; status: "locked" | "scored" }[] {
-  const out: { id: number; status: "locked" | "scored" }[] = [];
+): { id: number; status: "locked" | "scored" | "void" }[] {
+  const out: { id: number; status: "locked" | "scored" | "void" }[] = [];
   for (const w of weeks) {
+    if (w.fixture_id == null && w.status === "awaiting_choice" && w.matchweek_id != null) {
+      const games = [...fixtures.values()].filter((f) => f.matchweek_id === w.matchweek_id);
+      const over = games.every((f) => f.status === "FINISHED" || NOT_PLAYED.has(f.status));
+      if (over && games.some((f) => f.status === "FINISHED"))
+        out.push({ id: w.id, status: "void" });
+      continue;
+    }
     if (w.fixture_id == null || (w.status !== "open" && w.status !== "locked")) continue;
     const f = fixtures.get(w.fixture_id);
     if (!f) continue;

@@ -55,7 +55,11 @@ export function PastWeeks({ weeks, myEntryId }: { weeks: PabHistoryWeek[]; myEnt
                   ›
                 </span>
               </summary>
-              {w.void ? (
+              {w.void && !fx ? (
+                <p className="text-muted pb-3 text-xs">
+                  No game was played for this week, so nobody scored.
+                </p>
+              ) : w.void ? (
                 <p className="text-muted pb-3 text-xs">
                   This week was void, so nobody scored. Predictions:{" "}
                   {w.predictions

@@ -183,14 +183,33 @@ describe("scoring hooks", () => {
       [2, f({ id: 2, status: "IN_PLAY", home_goals: null, away_goals: null })],
     ]);
     const weeks = [
-      { id: 10, fixture_id: 1, status: "locked" },
-      { id: 11, fixture_id: 2, status: "open" },
-      { id: 12, fixture_id: 1, status: "scored" },
-      { id: 13, fixture_id: null, status: "awaiting_choice" },
+      { id: 10, matchweek_id: 1, fixture_id: 1, status: "locked" },
+      { id: 11, matchweek_id: 1, fixture_id: 2, status: "open" },
+      { id: 12, matchweek_id: 1, fixture_id: 1, status: "scored" },
+      { id: 13, matchweek_id: 1, fixture_id: null, status: "awaiting_choice" },
     ];
     expect(planPabWeekStatus(weeks, fixtures, new Date("2026-12-13T20:00:00Z"))).toEqual([
       { id: 10, status: "scored" },
       { id: 11, status: "locked" },
     ]);
+  });
+
+  it("Points are Bad: no game chosen goes void once the matchweek is over", () => {
+    const now = new Date("2026-12-15T00:00:00Z");
+    const waiting = { id: 20, matchweek_id: 1, fixture_id: null, status: "awaiting_choice" };
+    const plan = (weeks: (typeof waiting)[], ...fx: Partial<FixtureRow>[]) =>
+      planPabWeekStatus(weeks, new Map(fx.map((o, i) => [i + 1, f({ id: i + 1, ...o })])), now);
+    const voided = [{ id: 20, status: "void" }];
+
+    expect(plan([waiting], {}, {})).toEqual(voided);
+    expect(plan([waiting], {}, { status: "POSTPONED" })).toEqual(voided);
+    // Another matchweek still to play doesn't hold it up.
+    expect(plan([waiting], {}, { matchweek_id: 2, status: "TIMED" })).toEqual(voided);
+    // Games left, nothing played, or no fixtures at all: keep waiting.
+    expect(plan([waiting], {}, { status: "IN_PLAY" })).toEqual([]);
+    expect(plan([waiting], {}, { status: "TIMED" })).toEqual([]);
+    expect(plan([waiting], { status: "POSTPONED" })).toEqual([]);
+    expect(plan([waiting], { matchweek_id: 2 })).toEqual([]);
+    expect(plan([{ ...waiting, status: "void" }], {})).toEqual([]);
   });
 });

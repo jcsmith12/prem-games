@@ -35,23 +35,18 @@ export interface AdminData {
   current: { id: number; number: number; status: string; firstKickoff: string | null } | null;
   shown: { id: number; number: number } | null;
   fixtures: AdminFixture[];
-  currentFixtures: AdminFixture[];
   players: AdminPlayer[];
-  pabWeek: {
-    id: number;
-    weekNumber: number;
-    status: string;
-    chooserEntryId: number;
-    fixtureId: number | null;
-    predictions: number;
-  } | null;
-  survivorPicks: { entryId: number; clubCode: string }[];
-  predictions: { entryId: number; home: number; away: number }[];
-  /** The matchweek the Picks section enters for (?mw=, default the current one). */
+  /** The matchweek the Points are Bad and Picks sections work on (?mw=, default the current one). */
   picks: {
     matchweek: { id: number; number: number; status: string };
     fixtures: AdminFixture[];
-    pabWeek: { id: number; weekNumber: number; status: string; fixtureId: number | null } | null;
+    pabWeek: {
+      id: number;
+      weekNumber: number;
+      status: string;
+      chooserEntryId: number;
+      fixtureId: number | null;
+    } | null;
     survivorPicks: { entryId: number; clubCode: string }[];
     predictions: { entryId: number; home: number; away: number }[];
   } | null;
@@ -234,7 +229,13 @@ export async function getAdminData(mwNumber?: number): Promise<AdminData | null>
       matchweek: { id: target.id, number: target.number, status: target.status },
       fixtures: tFixtures,
       pabWeek: tw
-        ? { id: tw.id, weekNumber: tw.week_number, status: tw.status, fixtureId: tw.fixture_id }
+        ? {
+            id: tw.id,
+            weekNumber: tw.week_number,
+            status: tw.status,
+            chooserEntryId: tw.chooser_entry_id,
+            fixtureId: tw.fixture_id,
+          }
         : null,
       survivorPicks: ((tPicksRes.data ?? []) as unknown as { entry_id: number; clubs: { code: string } }[]).map(
         (p) => ({ entryId: p.entry_id, clubCode: p.clubs.code }),
@@ -250,22 +251,7 @@ export async function getAdminData(mwNumber?: number): Promise<AdminData | null>
     current,
     shown: shown ? { id: shown.id, number: shown.number } : null,
     fixtures,
-    currentFixtures,
     players,
-    pabWeek: w
-      ? {
-          id: w.id,
-          weekNumber: w.week_number,
-          status: w.status,
-          chooserEntryId: w.chooser_entry_id,
-          fixtureId: w.fixture_id,
-          predictions: predictions.length,
-        }
-      : null,
-    survivorPicks: ((picksRes.data ?? []) as unknown as { entry_id: number; clubs: { code: string } }[]).map(
-      (p) => ({ entryId: p.entry_id, clubCode: p.clubs.code }),
-    ),
-    predictions,
     log: ((logRes.data ?? []) as unknown as {
       at: string;
       action: string;
