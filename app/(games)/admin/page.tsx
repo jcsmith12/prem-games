@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { getAdmin } from "@/lib/admin/guard";
 import { getAdminData, type AdminData } from "@/lib/data/admin";
+import { chooserForWeek } from "@/lib/scoring";
 import { formatKickoff, formatDay, LEAGUE_ZONES } from "@/lib/time";
 import { Card } from "@/components/ui";
 import { Notice } from "@/components/ui-extra";
@@ -91,33 +92,11 @@ const H2 = ({ children }: { children: React.ReactNode }) => (
 
 function Results({ data }: { data: AdminData }) {
   const n = data.shown?.number ?? 0;
-  const has = (k: number) => data.matchweeks.some((m) => m.number === k);
-  const step =
-    "rounded-btn border-line bg-surface flex min-h-10 min-w-10 items-center justify-center border font-bold";
   return (
     <>
       <div className="flex items-center justify-between">
         <H2>Matchweek {n} results</H2>
-        <div className="flex gap-1.5">
-          {has(n - 1) ? (
-            <Link
-              className={step}
-              aria-label="Previous matchweek"
-              href={`/admin?s=results&mw=${n - 1}`}
-            >
-              ‹
-            </Link>
-          ) : null}
-          {has(n + 1) ? (
-            <Link
-              className={step}
-              aria-label="Next matchweek"
-              href={`/admin?s=results&mw=${n + 1}`}
-            >
-              ›
-            </Link>
-          ) : null}
-        </div>
+        <WeekSteps data={data} section="results" n={n} />
       </div>
       <p className="text-muted mb-3 text-xs">
         Scores come from the data feed every 5 minutes on match days. Override one only if the feed
@@ -154,25 +133,80 @@ function Results({ data }: { data: AdminData }) {
   );
 }
 
+/** ‹ › links to the matchweek before and after. */
+function WeekSteps({ data, section, n }: { data: AdminData; section: Section; n: number }) {
+  const has = (k: number) => data.matchweeks.some((m) => m.number === k);
+  const step =
+    "rounded-btn border-line bg-surface flex min-h-10 min-w-10 items-center justify-center border font-bold";
+  return (
+    <div className="flex gap-1.5">
+      {has(n - 1) ? (
+        <Link
+          className={step}
+          aria-label="Previous matchweek"
+          href={`/admin?s=${section}&mw=${n - 1}`}
+        >
+          ‹
+        </Link>
+      ) : null}
+      {has(n + 1) ? (
+        <Link className={step} aria-label="Next matchweek" href={`/admin?s=${section}&mw=${n + 1}`}>
+          ›
+        </Link>
+      ) : null}
+    </div>
+  );
+}
+
 function Pab({ data }: { data: AdminData }) {
-  const w = data.pabWeek;
+  const t = data.picks;
+  if (!t) return <Notice title="No matchweek">There are no matchweeks yet.</Notice>;
+  const n = t.matchweek.number;
+  const w = t.pabWeek;
+  const isCurrent = t.matchweek.id === data.current?.id;
+  const over = t.matchweek.status === "complete";
+  const header = (
+    <>
+      <div className="flex items-center justify-between">
+        <H2>Points are Bad · week {w?.weekNumber ?? n}</H2>
+        <WeekSteps data={data} section="pab" n={n} />
+      </div>
+      {!isCurrent && data.current ? (
+        <p className="text-muted mb-3 text-xs">
+          <b className="text-text">{over ? "Past week." : "Later week."}</b>{" "}
+          {over ? "Changes here update the table straight away. " : ""}
+          <Link className="text-accent underline" href="/admin?s=pab">
+            Back to week {data.current.number}
+          </Link>
+        </p>
+      ) : null}
+    </>
+  );
   if (!w)
     return (
-      <Notice title="No week yet">
-        The Points are Bad week is created when matchweek {data.current?.number} opens.
-      </Notice>
+      <>
+        {header}
+        <Notice title="No week yet">
+          The Points are Bad week is created when matchweek {n} opens.
+        </Notice>
+      </>
     );
   const entries = data.players
     .filter((p) => p.pabEntryId != null)
     .sort((a, b) => a.rotationOrder! - b.rotationOrder!)
     .map((p) => ({ id: p.pabEntryId!, name: p.name }));
-  const i = entries.findIndex((e) => e.id === w.chooserEntryId);
-  const rota = entries.length
-    ? Array.from({ length: entries.length }, (_, k) => entries[(i + k) % entries.length])
-    : [];
+  // Later weeks follow the fixed rotation, even if this week's chooser was changed.
+  const order = entries.map((e) => e.name);
+  const rota = order.map((_, k) => ({
+    week: w.weekNumber + k,
+    name:
+      k === 0
+        ? (entries.find((e) => e.id === w.chooserEntryId)?.name ?? "?")
+        : chooserForWeek(order, w.weekNumber + k),
+  }));
   return (
     <>
-      <H2>Points are Bad · week {w.weekNumber}</H2>
+      {header}
       <Card>
         <div className="mb-3 flex items-center justify-between">
           <span className="text-muted text-sm">Status</span>
@@ -183,41 +217,49 @@ function Pab({ data }: { data: AdminData }) {
           </span>
         </div>
         <PabWeekForm
+          key={w.id}
           weekId={w.id}
           weekNumber={w.weekNumber}
           status={w.status}
           chooserEntryId={w.chooserEntryId}
           fixtureId={w.fixtureId}
-          predictions={w.predictions}
+          over={over}
+          predictions={t.predictions.length}
           nextChooser={rota[1]?.name ?? "the next person"}
           entries={entries}
-          fixtures={data.currentFixtures.map((f) => ({
-            id: f.id,
-            label: `${f.home.name} v ${f.away.name} · ${formatDay(new Date(f.kickoff), PT)} ${formatKickoff(new Date(f.kickoff), PT)} PT`,
-          }))}
+          fixtures={t.fixtures
+            .filter((f) => !over || f.status === "FINISHED" || f.id === w.fixtureId)
+            .map((f) => ({
+              id: f.id,
+              label: `${f.home.name} v ${f.away.name} · ${formatDay(new Date(f.kickoff), PT)} ${formatKickoff(new Date(f.kickoff), PT)} PT`,
+            }))}
         />
       </Card>
-      <H2>
-        <span className="mt-6 block">Rotation</span>
-      </H2>
-      <Card className="py-1">
-        <ul>
-          {rota.map((e, k) => (
-            <li
-              key={e.id}
-              className="border-surface-2 flex items-center gap-3 border-b py-3 last:border-0"
-            >
-              <span className="text-muted w-14 text-sm">Wk {w.weekNumber + k}</span>
-              <span className="flex-1 font-semibold">{e.name}</span>
-              {k === 0 && (
-                <span className="bg-accent text-bg rounded-full px-2 py-1 text-[11px] font-bold">
-                  This week
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      </Card>
+      {isCurrent && (
+        <>
+          <H2>
+            <span className="mt-6 block">Rotation</span>
+          </H2>
+          <Card className="py-1">
+            <ul>
+              {rota.map((e, k) => (
+                <li
+                  key={e.week}
+                  className="border-surface-2 flex items-center gap-3 border-b py-3 last:border-0"
+                >
+                  <span className="text-muted w-14 text-sm">Wk {e.week}</span>
+                  <span className="flex-1 font-semibold">{e.name}</span>
+                  {k === 0 && (
+                    <span className="bg-accent text-bg rounded-full px-2 py-1 text-[11px] font-bold">
+                      This week
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Card>
+        </>
+      )}
     </>
   );
 }
@@ -226,7 +268,6 @@ function Picks({ data }: { data: AdminData }) {
   const t = data.picks;
   if (!t) return <Notice title="No matchweek">There are no matchweeks yet.</Notice>;
   const n = t.matchweek.number;
-  const has = (k: number) => data.matchweeks.some((m) => m.number === k);
   const isCurrent = t.matchweek.id === data.current?.id;
   const fx = t.pabWeek?.fixtureId
     ? t.fixtures.find((f) => f.id === t.pabWeek!.fixtureId)
@@ -253,30 +294,13 @@ function Picks({ data }: { data: AdminData }) {
   const clubs = [...clubsThisWeek]
     .sort((a, b) => a.name.localeCompare(b.name))
     .map((c) => ({ id: c.id, name: c.name }));
-  const step =
-    "rounded-btn border-line bg-surface flex min-h-10 min-w-10 items-center justify-center border font-bold";
   const result =
     fx && fx.homeGoals != null && fx.awayGoals != null ? ` (${fx.homeGoals}–${fx.awayGoals})` : "";
   return (
     <>
       <div className="flex items-center justify-between">
         <H2>Enter a pick · MW{n}</H2>
-        <div className="flex gap-1.5">
-          {has(n - 1) ? (
-            <Link
-              className={step}
-              aria-label="Previous matchweek"
-              href={`/admin?s=picks&mw=${n - 1}`}
-            >
-              ‹
-            </Link>
-          ) : null}
-          {has(n + 1) ? (
-            <Link className={step} aria-label="Next matchweek" href={`/admin?s=picks&mw=${n + 1}`}>
-              ›
-            </Link>
-          ) : null}
-        </div>
+        <WeekSteps data={data} section="picks" n={n} />
       </div>
       <p className="text-muted mb-3 text-xs">
         {isCurrent ? (

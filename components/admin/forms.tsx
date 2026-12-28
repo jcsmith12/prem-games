@@ -189,6 +189,8 @@ export function PabWeekForm(props: {
   status: string;
   chooserEntryId: number;
   fixtureId: number | null;
+  /** Every game in the matchweek has finished. */
+  over: boolean;
   predictions: number;
   nextChooser: string;
   entries: { id: number; name: string }[];
@@ -198,6 +200,8 @@ export function PabWeekForm(props: {
   const [pendingFixture, setPendingFixture] = useState<number | null | undefined>(undefined);
   const { pending, run, note } = useAction();
   const voided = props.status === "void";
+  // A void week with no game comes back by choosing one.
+  const revivable = voided && props.fixtureId == null;
 
   return (
     <div>
@@ -225,10 +229,11 @@ export function PabWeekForm(props: {
         id="game"
         className={field}
         value={pendingFixture === undefined ? (props.fixtureId ?? "") : (pendingFixture ?? "")}
-        disabled={voided || pending}
+        disabled={(voided && !revivable) || pending}
         onChange={(e) => {
           const v = e.target.value === "" ? null : Number(e.target.value);
-          if (props.predictions > 0) setPendingFixture(v);
+          if (v === props.fixtureId) setPendingFixture(undefined);
+          else if (props.over || props.predictions > 0) setPendingFixture(v);
           else run(() => setPabFixture(props.weekId, v));
         }}
       >
@@ -241,10 +246,21 @@ export function PabWeekForm(props: {
       </select>
       {pendingFixture !== undefined && (
         <div className="rounded-btn mt-3 border border-[#FF7A6B] p-3">
-          <b>Change the game?</b>
+          <b>
+            {pendingFixture === null
+              ? "Clear the game?"
+              : props.fixtureId == null
+                ? "Use this game?"
+                : "Change the game?"}
+          </b>
           <p className="text-muted text-xs">
-            {props.predictions} prediction{props.predictions === 1 ? " has" : "s have"} been made
-            for the current game. Changing it clears them, and people will need to predict again.
+            {props.predictions > 0 &&
+              `${props.predictions} prediction${props.predictions === 1 ? " has" : "s have"} been made for the current game. Changing it clears them. `}
+            {props.over
+              ? pendingFixture === null
+                ? "All the games have finished, so the week will be void."
+                : "This game has finished, so everyone gets 5 points until you enter their prediction under Picks."
+              : "People will need to predict again."}
           </p>
           <div className="mt-2 flex gap-2">
             <button
@@ -257,16 +273,24 @@ export function PabWeekForm(props: {
                 )
               }
             >
-              Change and clear
+              {props.predictions > 0
+                ? "Change and clear"
+                : pendingFixture === null
+                  ? "Clear the game"
+                  : "Use this game"}
             </button>
             <button className={ghost} onClick={() => setPendingFixture(undefined)}>
-              Keep it
+              {props.fixtureId == null ? "Cancel" : "Keep it"}
             </button>
           </div>
         </div>
       )}
 
-      {voided ? (
+      {revivable && props.over ? (
+        <p className="text-muted mt-4 text-xs">
+          No game was chosen, so nobody scored this week. To bring it back, choose a game above.
+        </p>
+      ) : voided ? (
         <button
           className={`${ghost} mt-4 w-full`}
           disabled={pending}

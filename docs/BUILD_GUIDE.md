@@ -37,6 +37,7 @@ The `.dc.html` files are design mock-ups in a templating format (`{{hole}}`, `<s
 - **Winner:** lowest total at the end of the season.
 - **Chooser order (decided): fixed rotation**, as the league already plays it: Andrew → Kai → James → Payton → Rio → Jace → repeat. (The old written rule about "most points last week" is retired.) The admin can override the chooser for a single week.
 - **Void weeks:** weeks 10 and 12 are `tbd` with no fixture, meaning they didn't happen. Admin must be able to void a week (no points for anyone) and move the chooser rotation on (or not; see Q3).
+- **No game chosen (decided 2026-12-28):** if the chooser never picks and all of the matchweek's games finish, the week goes void by itself and the rotation moves on. The admin can bring it back by choosing one of that week's finished games in Admin > Points are Bad, then entering predictions under Picks.
 - **"1–1 bot":** the sheet tracks a ghost entry that predicts 1–1 every week (currently 26, ahead of every human). Show it in standings as a non-ranked ghost row. It is fun and people like it.
 - Predictions are hidden from others until the fixture kicks off, then revealed.
 - Current standings after week 14: Jace 27, James 29, Payton 36, Andrew 37, Rio 40, Kai 49 (bot 26).

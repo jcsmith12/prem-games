@@ -146,20 +146,34 @@ export async function setChooser(weekId: number, entryId: number) {
   });
 }
 
-/** Set or clear the week's game. Changing it clears predictions made for the old game. */
+async function matchweekOver(db: Db, matchweekId: number | null) {
+  if (matchweekId == null) return false;
+  const { data } = await db.from("matchweeks").select("status").eq("id", matchweekId).single();
+  return (data as { status: string } | null)?.status === "complete";
+}
+
+/**
+ * Set or clear the week's game. Changing it clears predictions made for the old
+ * game. Setting a game on a week that was void for having none brings it back.
+ */
 export async function setPabFixture(weekId: number, fixtureId: number | null) {
   return asAdmin(async (db, log) => {
     const w = await weekRow(db, weekId);
-    if (w.status === "void") return { ok: false, message: "Undo the void first." };
     if (fixtureId === w.fixture_id) return { ok: true };
+    if (w.status === "void" && w.fixture_id != null)
+      return { ok: false, message: "Undo the void first." };
+    const over = await matchweekOver(db, w.matchweek_id);
     if (fixtureId != null) {
       const { data: f } = await db
         .from("fixtures")
-        .select("matchweek_id")
+        .select("matchweek_id, status")
         .eq("id", fixtureId)
         .single();
-      if ((f as { matchweek_id: number } | null)?.matchweek_id !== w.matchweek_id)
+      const fx = f as { matchweek_id: number; status: string } | null;
+      if (fx?.matchweek_id !== w.matchweek_id)
         return { ok: false, message: "Pick a game from this matchweek." };
+      if (over && fx?.status !== "FINISHED")
+        return { ok: false, message: "That game wasn't played. Pick one that was." };
     }
     const { count } = await db
       .from("pab_predictions")
@@ -178,6 +192,14 @@ export async function setPabFixture(weekId: number, fixtureId: number | null) {
       { fixture: fixtureId },
     );
     await rescore(db);
+    if (over)
+      return {
+        ok: true,
+        message:
+          fixtureId == null
+            ? `Game cleared, so week ${w.week_number} is void.`
+            : `Week ${w.week_number} is scored. Enter anyone's prediction under Picks.`,
+      };
     return {
       ok: true,
       message: count
@@ -190,6 +212,9 @@ export async function setPabFixture(weekId: number, fixtureId: number | null) {
 export async function setWeekVoid(weekId: number, voided: boolean) {
   return asAdmin(async (db, log) => {
     const w = await weekRow(db, weekId);
+    // With no game, a finished week would only be voided again by the next sync.
+    if (!voided && w.fixture_id == null && (await matchweekOver(db, w.matchweek_id)))
+      return { ok: false, message: "Choose a game to bring this week back." };
     const status = voided ? "void" : w.fixture_id == null ? "awaiting_choice" : "open";
     const { error } = await db.from("pab_weeks").update({ status }).eq("id", weekId);
     if (error) throw new Error(error.message);

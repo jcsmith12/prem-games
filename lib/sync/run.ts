@@ -238,8 +238,33 @@ export async function runSync(
       .select("id, fixture_id, status, week_number, matchweek_id")
       .eq("season_id", season.id),
     "pab weeks",
-  ) as (PabWeekRow & { week_number: number; matchweek_id: number | null })[];
+  ) as (PabWeekRow & { week_number: number })[];
   for (const u of planPabWeekStatus(weeks, fixtureById, now)) {
+    if (u.status === "void") {
+      // Only if there's still no game: the admin may have set one since we read it.
+      const voided = must(
+        await db
+          .from("pab_weeks")
+          .update({ status: "void" })
+          .eq("id", u.id)
+          .eq("status", "awaiting_choice")
+          .is("fixture_id", null)
+          .select("week_number"),
+        "void pab week",
+      ) as { week_number: number }[];
+      if (!voided.length) continue;
+      must(
+        await db.from("audit_log").insert({
+          action: "pab.auto_void",
+          target: `Week ${voided[0].week_number}: no game chosen`,
+          before: { status: "awaiting_choice" },
+          after: { status: "void" },
+        }),
+        "audit auto void",
+      );
+      report.pabWeeksUpdated++;
+      continue;
+    }
     must(await db.from("pab_weeks").update({ status: u.status }).eq("id", u.id), "pab week status");
     report.pabWeeksUpdated++;
   }
